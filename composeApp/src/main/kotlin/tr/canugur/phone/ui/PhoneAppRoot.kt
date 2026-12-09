@@ -34,10 +34,10 @@ import tr.canugur.phone.core.designsystem.resources.nav_recordings
 import tr.canugur.phone.core.navigation.AppNavigator
 import tr.canugur.phone.core.navigation.AppRoute
 import tr.canugur.phone.feature.dialer.ui.DialerEffect
+import tr.canugur.phone.feature.dialer.ui.DialerScreen
 import tr.canugur.phone.feature.dialer.ui.DialerTab
 import tr.canugur.phone.feature.dialer.ui.DialerViewModel
-import tr.canugur.phone.feature.dialer.ui.GoogleInCallScreen
-import tr.canugur.phone.feature.dialer.ui.GooglePhoneHomeScreen
+import tr.canugur.phone.feature.dialer.ui.InCallScreen
 import tr.canugur.phone.feature.recordings.ui.RecordingsEffect
 import tr.canugur.phone.feature.recordings.ui.RecordingsScreen
 import tr.canugur.phone.feature.recordings.ui.RecordingsViewModel
@@ -89,7 +89,7 @@ fun PhoneAppRoot(
 
     val activeCall = dialerState.activeCall
     if (activeCall != null) {
-        GoogleInCallScreen(
+        InCallScreen(
             call = activeCall,
             shizukuStatus = dialerState.shizukuStatus,
             isKeypadVisible = dialerState.isInCallKeypadVisible,
@@ -167,21 +167,21 @@ fun PhoneAppRoot(
     ) { innerPadding ->
         val contentModifier = Modifier.padding(innerPadding)
         when (currentRoute) {
-            AppRoute.Favorites -> GooglePhoneHomeScreen(
+            AppRoute.Favorites -> DialerScreen(
                 viewModel = dialerViewModel,
                 activeTab = DialerTab.FAVORITES,
                 onRequestDefaultDialer = onRequestDefaultDialer,
                 onOpenSync = { navigator.navigate(AppRoute.Sync) },
                 modifier = contentModifier,
             )
-            AppRoute.Recents -> GooglePhoneHomeScreen(
+            AppRoute.Recents -> DialerScreen(
                 viewModel = dialerViewModel,
                 activeTab = DialerTab.RECENTS,
                 onRequestDefaultDialer = onRequestDefaultDialer,
                 onOpenSync = { navigator.navigate(AppRoute.Sync) },
                 modifier = contentModifier,
             )
-            AppRoute.Contacts -> GooglePhoneHomeScreen(
+            AppRoute.Contacts -> DialerScreen(
                 viewModel = dialerViewModel,
                 activeTab = DialerTab.CONTACTS,
                 onRequestDefaultDialer = onRequestDefaultDialer,

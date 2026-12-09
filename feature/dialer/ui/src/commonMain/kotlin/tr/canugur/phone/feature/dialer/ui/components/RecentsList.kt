@@ -37,7 +37,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import tr.canugur.phone.core.designsystem.GooglePhoneAvatar
+import tr.canugur.phone.core.designsystem.ContactAvatar
 import tr.canugur.phone.core.designsystem.resources.Res
 import tr.canugur.phone.core.designsystem.resources.action_block
 import tr.canugur.phone.core.designsystem.resources.action_history
@@ -178,7 +178,7 @@ fun RecentsList(
                             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            GooglePhoneAvatar(name = title, size = 40.dp)
+                            ContactAvatar(name = title, size = 40.dp)
                             Spacer(modifier = Modifier.width(14.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(

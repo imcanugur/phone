@@ -25,7 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.stringResource
-import tr.canugur.phone.core.designsystem.GooglePhoneAvatar
+import tr.canugur.phone.core.designsystem.ContactAvatar
 import tr.canugur.phone.core.designsystem.resources.Res
 import tr.canugur.phone.core.designsystem.resources.empty_favorites
 import tr.canugur.phone.feature.dialer.domain.ContactItem
@@ -66,7 +66,7 @@ fun FavoritesGrid(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 14.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    GooglePhoneAvatar(name = contact.displayName, size = 56.dp)
+                    ContactAvatar(name = contact.displayName, size = 56.dp)
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = contact.displayName,

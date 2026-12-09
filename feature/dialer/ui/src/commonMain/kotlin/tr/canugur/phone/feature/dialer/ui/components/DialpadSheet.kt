@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import tr.canugur.phone.core.designsystem.GooglePhoneAvatar
+import tr.canugur.phone.core.designsystem.ContactAvatar
 import tr.canugur.phone.core.designsystem.resources.Res
 import tr.canugur.phone.core.designsystem.resources.cd_backspace
 import tr.canugur.phone.core.designsystem.resources.cd_call
@@ -61,7 +61,7 @@ import tr.canugur.phone.feature.dialer.ui.DialerIntent
 import tr.canugur.phone.feature.dialer.ui.DialerState
 import tr.canugur.phone.feature.dialer.ui.KeypadKey
 
-private val GoogleCallGreen = Color(0xFF1EA446)
+private val DialpadCallGreen = Color(0xFF1EA446)
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -118,7 +118,7 @@ fun DialpadSheetContent(
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            GooglePhoneAvatar(name = contact.displayName, size = 36.dp)
+                            ContactAvatar(name = contact.displayName, size = 36.dp)
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
@@ -230,7 +230,7 @@ fun DialpadSheetContent(
             enabled = state.dialedNumber.isNotBlank(),
             shape = RoundedCornerShape(28.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = GoogleCallGreen,
+                containerColor = DialpadCallGreen,
                 contentColor = Color.White,
             ),
             modifier = Modifier

@@ -12,12 +12,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-/**
- * Exact Google Phone (Android 15/16 Material You) fallback color schemes:
- * - Light: Primary #0B57D0, SecondaryContainer #D3E3FD, Surface #F8FAFD, SurfaceContainerHigh #E9EEF6
- * - Dark:  Primary #A8C7FA, SecondaryContainer #004A77, Surface #131314, SurfaceContainerLow #1B1B1D, SurfaceContainerHigh #282A2C
- */
-val GooglePhoneDarkColors: ColorScheme = darkColorScheme(
+val PhoneDarkColors: ColorScheme = darkColorScheme(
     primary = Color(0xFFA8C7FA),
     onPrimary = Color(0xFF062E6F),
     primaryContainer = Color(0xFF0842A0),
@@ -44,7 +39,7 @@ val GooglePhoneDarkColors: ColorScheme = darkColorScheme(
     outlineVariant = Color(0xFF444746),
 )
 
-val GooglePhoneLightColors: ColorScheme = lightColorScheme(
+val PhoneLightColors: ColorScheme = lightColorScheme(
     primary = Color(0xFF0B57D0),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFD3E3FD),
@@ -71,7 +66,7 @@ val GooglePhoneLightColors: ColorScheme = lightColorScheme(
     outlineVariant = Color(0xFFC4C7C5),
 )
 
-private val GooglePhoneTypography = Typography(
+private val PhoneTypography = Typography(
     displayMedium = TextStyle(
         fontSize = 36.sp,
         fontWeight = FontWeight.Normal,
@@ -134,10 +129,10 @@ fun PhoneTheme(
     dynamicColorScheme: ColorScheme? = null,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme = dynamicColorScheme ?: if (darkTheme) GooglePhoneDarkColors else GooglePhoneLightColors
+    val colorScheme = dynamicColorScheme ?: if (darkTheme) PhoneDarkColors else PhoneLightColors
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = GooglePhoneTypography,
+        typography = PhoneTypography,
         content = content,
     )
 }

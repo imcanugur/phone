@@ -21,7 +21,7 @@ import tr.canugur.phone.core.designsystem.resources.Res
 import tr.canugur.phone.core.designsystem.resources.ic_people
 import kotlin.math.abs
 
-private val GooglePastelPairs = listOf(
+private val AvatarPastelPairs = listOf(
     Color(0xFFD3E3FD) to Color(0xFF041E49),
     Color(0xFFC4EED0) to Color(0xFF072711),
     Color(0xFFF9DEDC) to Color(0xFF410E0B),
@@ -31,17 +31,14 @@ private val GooglePastelPairs = listOf(
     Color(0xFFFFDCC1) to Color(0xFF2F1500),
 )
 
-/**
- * Deterministic Material 3 pastel tonal circular avatar matching Google Phone.
- */
 @Composable
-fun GooglePhoneAvatar(
+fun ContactAvatar(
     name: String,
     size: Dp = 40.dp,
     modifier: Modifier = Modifier,
 ) {
     val (bgColor, fgColor) = remember(name) {
-        GooglePastelPairs[abs(name.hashCode()) % GooglePastelPairs.size]
+        AvatarPastelPairs[abs(name.hashCode()) % AvatarPastelPairs.size]
     }
     val initialChar = name.trim().firstOrNull { it.isLetter() }?.uppercaseChar()
 

@@ -51,7 +51,7 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import tr.canugur.phone.core.designsystem.GooglePhoneAvatar
+import tr.canugur.phone.core.designsystem.ContactAvatar
 import tr.canugur.phone.core.designsystem.resources.Res
 import tr.canugur.phone.core.designsystem.resources.call_status_dialing
 import tr.canugur.phone.core.designsystem.resources.call_status_ended
@@ -91,11 +91,11 @@ private val InCallBgTop = Color(0xFF131314)
 private val InCallBgBottom = Color(0xFF1B2432)
 private val InCallDeckSurface = Color(0xFF1E1F20)
 private val InCallTileIdle = Color(0xFF282A2C)
-private val GoogleEndRed = Color(0xFFDC362E)
-private val GoogleAnswerGreen = Color(0xFF1EA446)
+private val InCallEndRed = Color(0xFFDC362E)
+private val InCallAnswerGreen = Color(0xFF1EA446)
 
 @Composable
-fun GoogleInCallScreen(
+fun InCallScreen(
     call: ActiveCall,
     shizukuStatus: ShizukuStatus,
     isKeypadVisible: Boolean,
@@ -153,7 +153,7 @@ fun GoogleInCallScreen(
             Surface(
                 shape = CircleShape,
                 color = if (call.isRecording) {
-                    GoogleEndRed.copy(alpha = 0.24f)
+                    InCallEndRed.copy(alpha = 0.24f)
                 } else {
                     Color.White.copy(alpha = 0.08f)
                 },
@@ -188,7 +188,7 @@ fun GoogleInCallScreen(
 
             // Center 96dp circular avatar + headlineMedium caller name + number + live tabular timer
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                GooglePhoneAvatar(name = displayName, size = 96.dp)
+                ContactAvatar(name = displayName, size = 96.dp)
                 Spacer(modifier = Modifier.height(18.dp))
                 Text(
                     text = displayName,
@@ -302,7 +302,7 @@ fun GoogleInCallScreen(
                                         if (call.isRecording) Res.string.incall_action_recording else Res.string.incall_action_record,
                                     ),
                                     isChecked = call.isRecording,
-                                    checkedBgColor = GoogleEndRed,
+                                    checkedBgColor = InCallEndRed,
                                     checkedIconTint = Color.White,
                                     pulseAlpha = if (call.isRecording) pulseAlpha else 1f,
                                     onClick = { onIntent(DialerIntent.ToggleRecordPressed) },
@@ -336,7 +336,7 @@ fun GoogleInCallScreen(
                         Button(
                             onClick = { onIntent(DialerIntent.HangUpPressed) },
                             shape = CircleShape,
-                            colors = ButtonDefaults.buttonColors(containerColor = GoogleEndRed),
+                            colors = ButtonDefaults.buttonColors(containerColor = InCallEndRed),
                             modifier = Modifier
                                 .width(148.dp)
                                 .height(64.dp),
@@ -357,7 +357,7 @@ fun GoogleInCallScreen(
                         Button(
                             onClick = { onIntent(DialerIntent.AnswerPressed) },
                             shape = CircleShape,
-                            colors = ButtonDefaults.buttonColors(containerColor = GoogleAnswerGreen),
+                            colors = ButtonDefaults.buttonColors(containerColor = InCallAnswerGreen),
                             modifier = Modifier
                                 .width(148.dp)
                                 .height(64.dp),
@@ -394,7 +394,7 @@ fun GoogleInCallScreen(
                         }
                         Surface(
                             shape = CircleShape,
-                            color = GoogleEndRed,
+                            color = InCallEndRed,
                             modifier = Modifier
                                 .size(72.dp)
                                 .clip(CircleShape)

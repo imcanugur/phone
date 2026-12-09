@@ -38,14 +38,8 @@ import tr.canugur.phone.core.designsystem.resources.search_contacts_hint
 import tr.canugur.phone.core.designsystem.resources.shizuku_badge_off
 import tr.canugur.phone.core.designsystem.resources.shizuku_badge_on
 
-/**
- * Exact Google Phone top pill search bar (CircleShape, 52dp, surfaceContainerHigh):
- * - Left: Search icon
- * - Center: Placeholder / query input
- * - Right: Shizuku status pill badge + Voice search mic + 3-dot overflow menu
- */
 @Composable
-fun GooglePhoneSearchBar(
+fun DialerSearchBar(
     query: String,
     isShizukuReady: Boolean,
     onQueryChange: (String) -> Unit,

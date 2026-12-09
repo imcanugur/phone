@@ -31,7 +31,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import tr.canugur.phone.core.designsystem.GooglePhoneSearchBar
+import tr.canugur.phone.core.designsystem.DialerSearchBar
 import tr.canugur.phone.core.designsystem.resources.Res
 import tr.canugur.phone.core.designsystem.resources.action_set
 import tr.canugur.phone.core.designsystem.resources.cd_clear
@@ -52,7 +52,7 @@ import tr.canugur.phone.feature.dialer.ui.components.RecentsList
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GooglePhoneHomeScreen(
+fun DialerScreen(
     viewModel: DialerViewModel,
     activeTab: DialerTab,
     onRequestDefaultDialer: () -> Unit,
@@ -91,7 +91,7 @@ fun GooglePhoneHomeScreen(
         ) {
             Spacer(modifier = Modifier.height(10.dp))
 
-            GooglePhoneSearchBar(
+            DialerSearchBar(
                 query = state.searchQuery,
                 isShizukuReady = state.shizukuStatus == ShizukuStatus.BOUND_READY,
                 onQueryChange = { viewModel.onIntent(DialerIntent.SearchQueryChanged(it)) },
