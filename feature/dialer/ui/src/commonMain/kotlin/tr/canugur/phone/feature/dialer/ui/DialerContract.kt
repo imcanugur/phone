@@ -3,9 +3,18 @@ package tr.canugur.phone.feature.dialer.ui
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import tr.canugur.phone.core.model.CallRecord
+import tr.canugur.phone.core.model.ShizukuStatus
 import tr.canugur.phone.feature.dialer.domain.ActiveCall
 import tr.canugur.phone.feature.dialer.domain.ContactItem
+import tr.canugur.phone.feature.dialer.domain.InlinePlaybackState
 import tr.canugur.phone.feature.dialer.domain.RecentCall
+
+enum class DialerTab {
+    FAVORITES,
+    RECENTS,
+    CONTACTS,
+}
 
 @Immutable
 data class KeypadKey(
@@ -20,6 +29,9 @@ data class DialerState(
     val isDialpadVisible: Boolean = false,
     val isInCallKeypadVisible: Boolean = false,
     val isDefaultDialer: Boolean = false,
+    val shizukuStatus: ShizukuStatus = ShizukuStatus.NOT_RUNNING,
+    val expandedCallId: String? = null,
+    val inlinePlayback: InlinePlaybackState = InlinePlaybackState(),
     val activeCall: ActiveCall? = null,
     val recentCalls: ImmutableList<RecentCall> = persistentListOf(),
     val contacts: ImmutableList<ContactItem> = persistentListOf(),
@@ -42,6 +54,9 @@ data class DialerState(
 sealed interface DialerIntent {
     data class SearchQueryChanged(val query: String) : DialerIntent
     data class SetDialpadVisible(val visible: Boolean) : DialerIntent
+    data class ToggleExpandCall(val callId: String) : DialerIntent
+    data class ToggleInlinePlay(val record: CallRecord) : DialerIntent
+    data class SeekInlinePlayback(val fraction: Float) : DialerIntent
     data object ToggleInCallKeypad : DialerIntent
     data class DigitPressed(val digit: String) : DialerIntent
     data object BackspacePressed : DialerIntent

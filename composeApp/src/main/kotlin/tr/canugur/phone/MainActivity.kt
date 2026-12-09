@@ -10,37 +10,17 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import org.koin.android.ext.android.get
 import tr.canugur.phone.core.designsystem.PhoneTheme
 import tr.canugur.phone.core.navigation.AppNavigator
-import tr.canugur.phone.core.navigation.AppRoute
-import tr.canugur.phone.feature.dialer.ui.DialerEffect
 import tr.canugur.phone.feature.dialer.ui.DialerIntent
 import tr.canugur.phone.feature.dialer.ui.DialerViewModel
-import tr.canugur.phone.feature.dialer.ui.GoogleInCallScreen
-import tr.canugur.phone.feature.dialer.ui.GooglePhoneHomeScreen
-import tr.canugur.phone.feature.recordings.ui.RecordingsEffect
-import tr.canugur.phone.feature.recordings.ui.RecordingsScreen
 import tr.canugur.phone.feature.recordings.ui.RecordingsViewModel
-import tr.canugur.phone.feature.sync.ui.SyncEffect
-import tr.canugur.phone.feature.sync.ui.SyncScreen
 import tr.canugur.phone.feature.sync.ui.SyncViewModel
+import tr.canugur.phone.ui.PhoneAppRoot
 
 class MainActivity : ComponentActivity() {
 
@@ -72,7 +52,16 @@ class MainActivity : ComponentActivity() {
         requestCorePermissions()
 
         setContent {
-            PhoneTheme {
+            val darkTheme = isSystemInDarkTheme()
+            val dynamicColors = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                if (darkTheme) dynamicDarkColorScheme(this) else dynamicLightColorScheme(this)
+            } else {
+                null
+            }
+            PhoneTheme(
+                darkTheme = darkTheme,
+                dynamicColorScheme = dynamicColors,
+            ) {
                 PhoneAppRoot(
                     navigator = navigator,
                     dialerViewModel = dialerViewModel,
@@ -111,115 +100,5 @@ class MainActivity : ComponentActivity() {
             putExtra(TelecomManager.EXTRA_CHANGE_DEFAULT_DIALER_PACKAGE_NAME, packageName)
         }
         defaultDialerLauncher.launch(intent)
-    }
-}
-
-@Composable
-private fun PhoneAppRoot(
-    navigator: AppNavigator,
-    dialerViewModel: DialerViewModel,
-    recordingsViewModel: RecordingsViewModel,
-    syncViewModel: SyncViewModel,
-    onRequestDefaultDialer: () -> Unit,
-) {
-    val currentRoute by navigator.currentRoute.collectAsState()
-    val dialerState by dialerViewModel.state.collectAsState()
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    DisposableEffect(Unit) {
-        onDispose {
-            dialerViewModel.onCleared()
-            recordingsViewModel.onCleared()
-            syncViewModel.onCleared()
-        }
-    }
-
-    LaunchedEffect(dialerViewModel) {
-        dialerViewModel.effect.collectLatest { effect ->
-            if (effect is DialerEffect.ShowMessage) {
-                snackbarHostState.showSnackbar(effect.message)
-            }
-        }
-    }
-    LaunchedEffect(recordingsViewModel) {
-        recordingsViewModel.effect.collectLatest { effect ->
-            if (effect is RecordingsEffect.ShowMessage) {
-                snackbarHostState.showSnackbar(effect.message)
-            }
-        }
-    }
-    LaunchedEffect(syncViewModel) {
-        syncViewModel.effect.collectLatest { effect ->
-            if (effect is SyncEffect.ShowMessage) {
-                snackbarHostState.showSnackbar(effect.message)
-            }
-        }
-    }
-
-    val activeCall = dialerState.activeCall
-    if (activeCall != null) {
-        GoogleInCallScreen(
-            call = activeCall,
-            isKeypadVisible = dialerState.isInCallKeypadVisible,
-            keypadKeys = dialerState.keypadKeys,
-            onIntent = dialerViewModel::onIntent,
-        )
-        return
-    }
-
-    Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = {
-            NavigationBar {
-                NavigationBarItem(
-                    selected = currentRoute == AppRoute.Recents,
-                    onClick = { navigator.navigate(AppRoute.Recents) },
-                    icon = { Text("🕒") },
-                    label = { Text(stringResource(R.string.nav_recents)) },
-                )
-                NavigationBarItem(
-                    selected = currentRoute == AppRoute.Contacts,
-                    onClick = { navigator.navigate(AppRoute.Contacts) },
-                    icon = { Text("👤") },
-                    label = { Text(stringResource(R.string.nav_contacts)) },
-                )
-                NavigationBarItem(
-                    selected = currentRoute == AppRoute.Recordings,
-                    onClick = { navigator.navigate(AppRoute.Recordings) },
-                    icon = { Text("🎙️") },
-                    label = { Text(stringResource(R.string.nav_recordings)) },
-                )
-                NavigationBarItem(
-                    selected = currentRoute == AppRoute.Sync,
-                    onClick = { navigator.navigate(AppRoute.Sync) },
-                    icon = { Text("☁️") },
-                    label = { Text(stringResource(R.string.nav_sync)) },
-                )
-            }
-        },
-    ) { innerPadding ->
-        val contentModifier = Modifier.padding(innerPadding)
-        when (currentRoute) {
-            AppRoute.Recents -> GooglePhoneHomeScreen(
-                viewModel = dialerViewModel,
-                showContactsTab = false,
-                onRequestDefaultDialer = onRequestDefaultDialer,
-                modifier = contentModifier,
-            )
-            AppRoute.Contacts -> GooglePhoneHomeScreen(
-                viewModel = dialerViewModel,
-                showContactsTab = true,
-                onRequestDefaultDialer = onRequestDefaultDialer,
-                modifier = contentModifier,
-            )
-            AppRoute.Recordings -> RecordingsScreen(
-                viewModel = recordingsViewModel,
-                modifier = contentModifier,
-            )
-            AppRoute.Sync -> SyncScreen(
-                viewModel = syncViewModel,
-                modifier = contentModifier,
-            )
-        }
     }
 }

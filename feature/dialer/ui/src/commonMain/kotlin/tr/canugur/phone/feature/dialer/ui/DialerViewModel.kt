@@ -11,11 +11,13 @@ import tr.canugur.phone.core.model.onSuccess
 import tr.canugur.phone.feature.dialer.domain.CallLogPort
 import tr.canugur.phone.feature.dialer.domain.ContactsPort
 import tr.canugur.phone.feature.dialer.domain.DialerPort
+import tr.canugur.phone.feature.dialer.domain.InlineRecordingPlayerPort
 
 class DialerViewModel(
     private val dialerPort: DialerPort,
     private val callLogPort: CallLogPort,
     private val contactsPort: ContactsPort,
+    private val inlinePlayerPort: InlineRecordingPlayerPort,
     dispatchers: DispatcherProvider,
 ) : BaseViewModel<DialerState, DialerIntent, DialerEffect>(
     initialState = DialerState(),
@@ -41,6 +43,14 @@ class DialerViewModel(
             .onEach { isDefault -> updateState { it.copy(isDefaultDialer = isDefault) } }
             .launchIn(scope)
 
+        dialerPort.shizukuStatus
+            .onEach { status -> updateState { it.copy(shizukuStatus = status) } }
+            .launchIn(scope)
+
+        inlinePlayerPort.playbackState
+            .onEach { playback -> updateState { it.copy(inlinePlayback = playback) } }
+            .launchIn(scope)
+
         loadCallLogAndContacts()
     }
 
@@ -48,6 +58,16 @@ class DialerViewModel(
         when (intent) {
             is DialerIntent.SearchQueryChanged -> updateState { it.copy(searchQuery = intent.query) }
             is DialerIntent.SetDialpadVisible -> updateState { it.copy(isDialpadVisible = intent.visible) }
+            is DialerIntent.ToggleExpandCall -> updateState {
+                it.copy(expandedCallId = if (it.expandedCallId == intent.callId) null else intent.callId)
+            }
+            is DialerIntent.ToggleInlinePlay -> launchSafe {
+                inlinePlayerPort.togglePlayPause(intent.record)
+                    .onError { emitEffect(DialerEffect.ShowMessage(it.message)) }
+            }
+            is DialerIntent.SeekInlinePlayback -> launchSafe {
+                inlinePlayerPort.seekTo(intent.fraction)
+            }
             DialerIntent.ToggleInCallKeypad -> updateState {
                 it.copy(isInCallKeypadVisible = !it.isInCallKeypadVisible)
             }
@@ -96,6 +116,11 @@ class DialerViewModel(
         }
     }
 
+    override fun onCleared() {
+        launchSafe { inlinePlayerPort.stop() }
+        super.onCleared()
+    }
+
     private fun loadCallLogAndContacts() {
         launchSafe {
             callLogPort.loadRecentCalls().onSuccess { list ->
@@ -109,5 +134,5 @@ class DialerViewModel(
 }
 
 val dialerUiModule = module {
-    factory { DialerViewModel(get(), get(), get(), get()) }
+    factory { DialerViewModel(get(), get(), get(), get(), get()) }
 }

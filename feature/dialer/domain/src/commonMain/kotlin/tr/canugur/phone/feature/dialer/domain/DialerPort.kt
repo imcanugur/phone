@@ -3,6 +3,8 @@ package tr.canugur.phone.feature.dialer.domain
 import kotlinx.coroutines.flow.StateFlow
 import tr.canugur.phone.core.model.AppResult
 import tr.canugur.phone.core.model.CallDirection
+import tr.canugur.phone.core.model.CallRecord
+import tr.canugur.phone.core.model.ShizukuStatus
 
 enum class CallState {
     DIALING,
@@ -30,18 +32,29 @@ data class RecentCall(
     val contactName: String?,
     val direction: CallDirection,
     val timestampEpochMs: Long,
+    val formattedTime: String,
     val durationSeconds: Long,
+    val recording: CallRecord? = null,
 )
 
 data class ContactItem(
     val id: String,
     val displayName: String,
     val phoneNumber: String,
+    val isStarred: Boolean = false,
+)
+
+data class InlinePlaybackState(
+    val playingRecordId: String? = null,
+    val isPlaying: Boolean = false,
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L,
 )
 
 interface DialerPort {
     val activeCall: StateFlow<ActiveCall?>
     val isDefaultDialer: StateFlow<Boolean>
+    val shizukuStatus: StateFlow<ShizukuStatus>
 
     suspend fun refreshDefaultDialerStatus(): Boolean
     suspend fun placeCall(phoneNumber: String): AppResult<Unit>
@@ -60,4 +73,11 @@ interface CallLogPort {
 
 interface ContactsPort {
     suspend fun loadContacts(limit: Int = 300): AppResult<List<ContactItem>>
+}
+
+interface InlineRecordingPlayerPort {
+    val playbackState: StateFlow<InlinePlaybackState>
+    suspend fun togglePlayPause(record: CallRecord): AppResult<Unit>
+    suspend fun seekTo(fraction: Float): AppResult<Unit>
+    suspend fun stop()
 }

@@ -2,6 +2,9 @@
     <string name="app_name">Telefon</string>
 
     <!-- Bottom Navigation -->
+    <string name="nav_favorites">Favoriler</string>
+    <string name="nav_home">Ana Sayfa</string>
+    <string name="nav_keypad">Tuş Takımı</string>
     <string name="nav_recents">Son Aramalar</string>
     <string name="nav_contacts">Kişiler</string>
     <string name="nav_recordings">Kayıtlar</string>

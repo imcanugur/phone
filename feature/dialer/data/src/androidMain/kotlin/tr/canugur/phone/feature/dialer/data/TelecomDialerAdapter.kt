@@ -17,7 +17,6 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
-import org.koin.dsl.module
 import tr.canugur.phone.core.common.DispatcherProvider
 import tr.canugur.phone.core.database.dao.CallRecordDao
 import tr.canugur.phone.core.database.entity.CallRecordEntity
@@ -30,9 +29,7 @@ import tr.canugur.phone.core.recorder.CallRecorderPort
 import tr.canugur.phone.core.recorder.RecordingConfig
 import tr.canugur.phone.feature.dialer.data.mapper.toDomainActiveCall
 import tr.canugur.phone.feature.dialer.domain.ActiveCall
-import tr.canugur.phone.feature.dialer.domain.CallLogPort
 import tr.canugur.phone.feature.dialer.domain.CallState
-import tr.canugur.phone.feature.dialer.domain.ContactsPort
 import tr.canugur.phone.feature.dialer.domain.DialerPort
 import java.util.UUID
 
@@ -49,6 +46,8 @@ class TelecomDialerAdapter(
 
     private val _isDefaultDialer = MutableStateFlow(checkIsDefaultDialer())
     override val isDefaultDialer: StateFlow<Boolean> = _isDefaultDialer.asStateFlow()
+
+    override val shizukuStatus = recorderPort.shizukuStatus
 
     @Volatile
     private var lastCallSnapshot: ActiveCall? = null
@@ -207,10 +206,4 @@ class TelecomDialerAdapter(
     } catch (_: Throwable) {
         false
     }
-}
-
-val dialerDataModule = module {
-    single<DialerPort> { TelecomDialerAdapter(get(), get(), get(), get()) }
-    single<CallLogPort> { AndroidCallLogAdapter(get(), get()) }
-    single<ContactsPort> { AndroidContactsAdapter(get(), get()) }
 }

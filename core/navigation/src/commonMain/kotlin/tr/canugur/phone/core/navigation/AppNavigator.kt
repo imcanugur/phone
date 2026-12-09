@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 sealed interface AppRoute {
+    data object Favorites : AppRoute
     data object Recents : AppRoute
     data object Contacts : AppRoute
     data object Recordings : AppRoute

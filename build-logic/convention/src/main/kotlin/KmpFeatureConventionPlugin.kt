@@ -27,6 +27,7 @@ class KmpFeatureConventionPlugin : Plugin<Project> {
                 implementation(libs.findLibrary("compose-foundation").get())
                 implementation(libs.findLibrary("compose-material3").get())
                 implementation(libs.findLibrary("compose-ui").get())
+                api(libs.findLibrary("compose-components-resources").get())
                 implementation(libs.findLibrary("compose-uiToolingPreview").get())
                 implementation(libs.findLibrary("androidx-lifecycle-viewmodelCompose").get())
                 implementation(libs.findLibrary("androidx-lifecycle-runtimeCompose").get())

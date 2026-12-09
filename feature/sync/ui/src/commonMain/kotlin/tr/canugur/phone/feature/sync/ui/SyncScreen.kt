@@ -15,9 +15,19 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.stringResource
 import tr.canugur.phone.core.designsystem.ActionPillButton
 import tr.canugur.phone.core.designsystem.SectionCard
 import tr.canugur.phone.core.designsystem.StatusBadge
+import tr.canugur.phone.core.designsystem.resources.Res
+import tr.canugur.phone.core.designsystem.resources.sync_all_pending
+import tr.canugur.phone.core.designsystem.resources.sync_calendar_id_label
+import tr.canugur.phone.core.designsystem.resources.sync_config_title
+import tr.canugur.phone.core.designsystem.resources.sync_in_progress
+import tr.canugur.phone.core.designsystem.resources.sync_oauth_token_label
+import tr.canugur.phone.core.designsystem.resources.sync_pending_badge
+import tr.canugur.phone.core.designsystem.resources.sync_title
+import tr.canugur.phone.core.designsystem.resources.sync_upload_attach
 
 @Composable
 fun SyncScreen(
@@ -32,28 +42,35 @@ fun SyncScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(text = "Drive & Calendar Sync", style = MaterialTheme.typography.headlineSmall)
+        Text(
+            text = stringResource(Res.string.sync_title),
+            style = MaterialTheme.typography.headlineSmall,
+        )
 
         SectionCard(
-            title = "Google API Configuration",
-            trailing = { StatusBadge(label = "${state.pendingRecords.size} pending") },
+            title = stringResource(Res.string.sync_config_title),
+            trailing = {
+                StatusBadge(label = stringResource(Res.string.sync_pending_badge, state.pendingRecords.size))
+            },
         ) {
             OutlinedTextField(
                 value = state.accessToken,
                 onValueChange = { viewModel.onIntent(SyncIntent.AccessTokenChanged(it)) },
-                label = { Text("OAuth 2.0 Access Token") },
+                label = { Text(stringResource(Res.string.sync_oauth_token_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             OutlinedTextField(
                 value = state.calendarId,
                 onValueChange = { viewModel.onIntent(SyncIntent.CalendarIdChanged(it)) },
-                label = { Text("Calendar ID") },
+                label = { Text(stringResource(Res.string.sync_calendar_id_label)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             ActionPillButton(
-                text = if (state.isSyncing) "Syncing..." else "Sync All Pending",
+                text = stringResource(
+                    if (state.isSyncing) Res.string.sync_in_progress else Res.string.sync_all_pending,
+                ),
                 onClick = { viewModel.onIntent(SyncIntent.SyncAllPending) },
                 enabled = !state.isSyncing && state.pendingRecords.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
@@ -70,7 +87,7 @@ fun SyncScreen(
                     trailing = { StatusBadge(label = record.syncState.name) },
                 ) {
                     ActionPillButton(
-                        text = "Upload & Attach",
+                        text = stringResource(Res.string.sync_upload_attach),
                         onClick = { viewModel.onIntent(SyncIntent.SyncSingle(record.id)) },
                         enabled = !state.isSyncing,
                         modifier = Modifier.fillMaxWidth(),

@@ -13,7 +13,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import org.koin.dsl.module
 import rikka.shizuku.Shizuku
 import tr.canugur.phone.core.common.DispatcherProvider
 import tr.canugur.phone.core.model.AppError
@@ -361,8 +360,4 @@ class ShizukuCallRecorderAdapter(
         private const val TAG = "PhoneRecorder"
         private const val SHIZUKU_PERMISSION_REQUEST_CODE = 10042
     }
-}
-
-val coreRecorderEngineModule = module {
-    single<CallRecorderPort> { ShizukuCallRecorderAdapter(get(), get()) }
 }

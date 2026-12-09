@@ -29,6 +29,11 @@ Kotlin Multiplatform (KMP) + Compose Multiplatform Android application developed
    ```bash
    ./gradlew :composeApp:assembleDebug
    ```
+test call
+   adb shell am broadcast -n tr.canugur.phone/.debug.DebugIncomingCallReceiver \
+  -a tr.canugur.phone.ACTION_TEST_INCOMING_CALL \
+  --es number "+905551234567" \
+  --es name "Can Ugur"
 
 ---
 

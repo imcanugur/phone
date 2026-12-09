@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application>
+        <service
+            android:name=".debug.DebugTelecomConnectionService"
+            android:exported="true"
+            android:permission="android.permission.BIND_TELECOM_CONNECTION_SERVICE">
+            <intent-filter>
+                <action android:name="android.telecom.ConnectionService" />
+            </intent-filter>
+        </service>
+
+        <receiver
+            android:name=".debug.DebugIncomingCallReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="tr.canugur.phone.ACTION_TEST_INCOMING_CALL" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

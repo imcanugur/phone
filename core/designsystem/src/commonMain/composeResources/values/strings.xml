@@ -1,0 +1,80 @@
+<resources>
+    <string name="app_name">Phone</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_recents">Recents</string>
+    <string name="nav_contacts">Contacts</string>
+    <string name="nav_recordings">Recordings</string>
+    <string name="nav_sync">Sync</string>
+
+    <!-- Search & Home -->
+    <string name="search_contacts_hint">Search contacts &amp; places</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_clear">Clear</string>
+    <string name="cd_cloud_sync">Cloud Sync</string>
+    <string name="cd_open_dialpad">Open Dialpad</string>
+    <string name="cd_call">Call</string>
+    <string name="cd_backspace">Backspace</string>
+    <string name="cd_recorded">Recorded</string>
+    <string name="shizuku_badge_on">HD</string>
+    <string name="shizuku_badge_off">OFF</string>
+    <string name="set_default_dialer_prompt">Set Phone as default dialer</string>
+    <string name="action_set">Set</string>
+    <string name="action_call">Call</string>
+    <string name="unknown_caller">Unknown</string>
+    <string name="empty_favorites">Star contacts to see favorites here</string>
+    <string name="empty_recent_calls">No recent calls yet</string>
+    <string name="empty_contacts">No contacts found</string>
+    <string name="no_call_recording">No call recording</string>
+    <string name="call_direction_incoming">Incoming</string>
+    <string name="call_direction_outgoing">Outgoing</string>
+    <string name="call_direction_missed">Missed</string>
+    <string name="sync_status_synced">Drive &amp; Calendar synced</string>
+    <string name="sync_status_syncing">Syncing…</string>
+    <string name="sync_status_failed">Sync failed</string>
+    <string name="sync_status_pending">Pending Drive sync</string>
+
+    <!-- In-Call Screen -->
+    <string name="call_status_dialing">Calling…</string>
+    <string name="call_status_ringing">Incoming call</string>
+    <string name="call_status_holding">On hold</string>
+    <string name="call_status_ended">Call ended</string>
+    <string name="incall_badge_recording">Recording • Shizuku VOICE_CALL</string>
+    <string name="incall_badge_shizuku_ready">HD • Shizuku VOICE_CALL Ready</string>
+    <string name="incall_badge_hd_audio">HD Audio</string>
+    <string name="incall_action_mute">Mute</string>
+    <string name="incall_action_keypad">Keypad</string>
+    <string name="incall_action_speaker">Speaker</string>
+    <string name="incall_action_record">Record</string>
+    <string name="incall_action_recording">Recording</string>
+    <string name="incall_action_add_call">Add call</string>
+    <string name="incall_action_hold">Hold</string>
+    <string name="incall_action_resume">Resume</string>
+    <string name="incall_action_hide">Hide</string>
+    <string name="incall_action_answer">Answer</string>
+    <string name="incall_action_decline">Decline</string>
+    <string name="incall_action_end">End Call</string>
+
+    <!-- Recordings -->
+    <string name="recordings_title">Recordings</string>
+    <string name="shizuku_engine_title">Shizuku Shell Engine</string>
+    <string name="shizuku_ready_subtitle">VOICE_CALL (48 kHz AAC) ready</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_authorize_shizuku">Authorize Shizuku</string>
+    <string name="action_bind_shizuku">Bind UID 2000 Service</string>
+    <string name="action_play">Play</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_delete">Delete</string>
+
+    <!-- Sync -->
+    <string name="sync_title">Drive &amp; Calendar Sync</string>
+    <string name="sync_config_title">Google API Configuration</string>
+    <string name="sync_pending_badge">%1$d pending</string>
+    <string name="sync_oauth_token_label">OAuth 2.0 Access Token</string>
+    <string name="sync_calendar_id_label">Calendar ID</string>
+    <string name="sync_all_pending">Sync All Pending</string>
+    <string name="sync_in_progress">Syncing…</string>
+    <string name="sync_upload_attach">Upload &amp; Attach</string>
+</resources>

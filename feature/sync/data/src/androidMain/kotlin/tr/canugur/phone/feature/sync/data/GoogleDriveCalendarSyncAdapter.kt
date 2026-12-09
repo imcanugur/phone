@@ -2,21 +2,16 @@ package tr.canugur.phone.feature.sync.data
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
-import io.ktor.client.engine.okhttp.OkHttp
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
-import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
-import kotlinx.serialization.json.Json
-import org.koin.dsl.module
 import tr.canugur.phone.core.common.DispatcherProvider
 import tr.canugur.phone.core.database.dao.CallRecordDao
 import tr.canugur.phone.core.model.AppError
@@ -170,20 +165,4 @@ class GoogleDriveCalendarSyncAdapter(
         sdf.timeZone = TimeZone.getTimeZone("UTC")
         return sdf.format(Date(epochMs))
     }
-}
-
-val syncDataModule = module {
-    single {
-        HttpClient(OkHttp) {
-            install(ContentNegotiation) {
-                json(
-                    Json {
-                        ignoreUnknownKeys = true
-                        encodeDefaults = true
-                    },
-                )
-            }
-        }
-    }
-    single<SyncRepository> { GoogleDriveCalendarSyncAdapter(get(), get(), get()) }
 }

@@ -33,6 +33,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                 minSdk = minSdkVersion
                 compilerOptions {
                     jvmTarget.set(JvmTarget.JVM_11)
+                    freeCompilerArgs.add("-Xexpect-actual-classes")
                 }
                 withHostTest {
                     isIncludeAndroidResources = false
