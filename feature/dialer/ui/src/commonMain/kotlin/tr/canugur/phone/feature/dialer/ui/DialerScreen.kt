@@ -29,15 +29,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import tr.canugur.phone.core.designsystem.GooglePhoneSearchBar
 import tr.canugur.phone.core.designsystem.resources.Res
 import tr.canugur.phone.core.designsystem.resources.action_set
 import tr.canugur.phone.core.designsystem.resources.cd_open_dialpad
 import tr.canugur.phone.core.designsystem.resources.ic_dialpad
 import tr.canugur.phone.core.designsystem.resources.set_default_dialer_prompt
+import tr.canugur.phone.core.model.ShizukuStatus
 import tr.canugur.phone.feature.dialer.ui.components.ContactsList
 import tr.canugur.phone.feature.dialer.ui.components.DialpadSheetContent
 import tr.canugur.phone.feature.dialer.ui.components.FavoritesGrid
-import tr.canugur.phone.feature.dialer.ui.components.GoogleSearchBar
 import tr.canugur.phone.feature.dialer.ui.components.RecentsList
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,11 +82,13 @@ fun GooglePhoneHomeScreen(
         ) {
             Spacer(modifier = Modifier.height(10.dp))
 
-            GoogleSearchBar(
+            GooglePhoneSearchBar(
                 query = state.searchQuery,
-                shizukuStatus = state.shizukuStatus,
+                isShizukuReady = state.shizukuStatus == ShizukuStatus.BOUND_READY,
                 onQueryChange = { viewModel.onIntent(DialerIntent.SearchQueryChanged(it)) },
-                onOpenSync = onOpenSync,
+                onShizukuBadgeClick = onOpenSync,
+                onVoiceSearchClick = { viewModel.onIntent(DialerIntent.SetDialpadVisible(true)) },
+                onMenuClick = onOpenSync,
             )
 
             if (!state.isDefaultDialer) {
@@ -159,7 +162,7 @@ fun GooglePhoneHomeScreen(
     if (state.isDialpadVisible) {
         ModalBottomSheet(
             onDismissRequest = { viewModel.onIntent(DialerIntent.SetDialpadVisible(false)) },
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         ) {
             DialpadSheetContent(

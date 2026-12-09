@@ -6,6 +6,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -102,12 +103,17 @@ fun PhoneAppRoot(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = {
+            val navColors = NavigationBarItemDefaults.colors(
+                indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+            )
             NavigationBar(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                tonalElevation = 3.dp,
             ) {
                 NavigationBarItem(
                     selected = currentRoute == AppRoute.Favorites,
                     onClick = { navigator.navigate(AppRoute.Favorites) },
+                    colors = navColors,
                     icon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_star),
@@ -120,6 +126,7 @@ fun PhoneAppRoot(
                 NavigationBarItem(
                     selected = currentRoute == AppRoute.Recents,
                     onClick = { navigator.navigate(AppRoute.Recents) },
+                    colors = navColors,
                     icon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_schedule),
@@ -132,6 +139,7 @@ fun PhoneAppRoot(
                 NavigationBarItem(
                     selected = currentRoute == AppRoute.Contacts,
                     onClick = { navigator.navigate(AppRoute.Contacts) },
+                    colors = navColors,
                     icon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_people),
@@ -144,6 +152,7 @@ fun PhoneAppRoot(
                 NavigationBarItem(
                     selected = currentRoute == AppRoute.Recordings || currentRoute == AppRoute.Sync,
                     onClick = { navigator.navigate(AppRoute.Recordings) },
+                    colors = navColors,
                     icon = {
                         Icon(
                             painter = painterResource(Res.drawable.ic_graphic_eq),

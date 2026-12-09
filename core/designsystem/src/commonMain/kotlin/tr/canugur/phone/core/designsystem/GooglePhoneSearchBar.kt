@@ -1,4 +1,4 @@
-package tr.canugur.phone.feature.dialer.ui.components
+package tr.canugur.phone.core.designsystem
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -27,31 +27,39 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import tr.canugur.phone.core.designsystem.resources.Res
 import tr.canugur.phone.core.designsystem.resources.cd_clear
-import tr.canugur.phone.core.designsystem.resources.cd_cloud_sync
+import tr.canugur.phone.core.designsystem.resources.cd_more_options
 import tr.canugur.phone.core.designsystem.resources.cd_search
+import tr.canugur.phone.core.designsystem.resources.cd_voice_search
 import tr.canugur.phone.core.designsystem.resources.ic_close
-import tr.canugur.phone.core.designsystem.resources.ic_cloud_sync
+import tr.canugur.phone.core.designsystem.resources.ic_mic
+import tr.canugur.phone.core.designsystem.resources.ic_more_vert
 import tr.canugur.phone.core.designsystem.resources.ic_search
 import tr.canugur.phone.core.designsystem.resources.search_contacts_hint
 import tr.canugur.phone.core.designsystem.resources.shizuku_badge_off
 import tr.canugur.phone.core.designsystem.resources.shizuku_badge_on
-import tr.canugur.phone.core.model.ShizukuStatus
 
+/**
+ * Exact Google Phone top pill search bar (CircleShape, 52dp, surfaceContainerHigh):
+ * - Left: Search icon
+ * - Center: Placeholder / query input
+ * - Right: Shizuku status pill badge + Voice search mic + 3-dot overflow menu
+ */
 @Composable
-fun GoogleSearchBar(
+fun GooglePhoneSearchBar(
     query: String,
-    shizukuStatus: ShizukuStatus,
+    isShizukuReady: Boolean,
     onQueryChange: (String) -> Unit,
-    onOpenSync: () -> Unit,
+    onShizukuBadgeClick: () -> Unit,
+    onVoiceSearchClick: () -> Unit,
+    onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val shizukuReady = shizukuStatus == ShizukuStatus.BOUND_READY
-    val statusDotColor = if (shizukuReady) Color(0xFF34A853) else Color(0xFFEA4335)
+    val badgeColor = if (isShizukuReady) Color(0xFF1EA446) else MaterialTheme.colorScheme.error
 
     Surface(
         shape = CircleShape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = 3.dp,
+        shadowElevation = 2.dp,
         tonalElevation = 2.dp,
         modifier = modifier
             .fillMaxWidth()
@@ -60,9 +68,9 @@ fun GoogleSearchBar(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 8.dp),
+                .padding(start = 16.dp, end = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(
                 painter = painterResource(Res.drawable.ic_search),
@@ -106,36 +114,53 @@ fun GoogleSearchBar(
             } else {
                 Surface(
                     shape = CircleShape,
-                    color = statusDotColor.copy(alpha = 0.16f),
-                    modifier = Modifier.clickable { onOpenSync() },
+                    color = badgeColor.copy(alpha = 0.16f),
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .clickable(onClick = onShizukuBadgeClick),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     ) {
                         Box(
                             modifier = Modifier
                                 .size(7.dp)
                                 .clip(CircleShape)
-                                .background(statusDotColor),
+                                .background(badgeColor),
                         )
                         Text(
                             text = stringResource(
-                                if (shizukuReady) Res.string.shizuku_badge_on else Res.string.shizuku_badge_off,
+                                if (isShizukuReady) Res.string.shizuku_badge_on else Res.string.shizuku_badge_off,
                             ),
                             style = MaterialTheme.typography.labelMedium,
-                            color = statusDotColor,
+                            color = badgeColor,
                         )
                     }
                 }
 
-                IconButton(onClick = onOpenSync) {
+                IconButton(
+                    onClick = onVoiceSearchClick,
+                    modifier = Modifier.size(38.dp),
+                ) {
                     Icon(
-                        painter = painterResource(Res.drawable.ic_cloud_sync),
-                        contentDescription = stringResource(Res.string.cd_cloud_sync),
+                        painter = painterResource(Res.drawable.ic_mic),
+                        contentDescription = stringResource(Res.string.cd_voice_search),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+
+                IconButton(
+                    onClick = onMenuClick,
+                    modifier = Modifier.size(38.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_more_vert),
+                        contentDescription = stringResource(Res.string.cd_more_options),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }

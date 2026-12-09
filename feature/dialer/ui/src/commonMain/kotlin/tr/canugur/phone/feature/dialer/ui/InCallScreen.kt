@@ -51,6 +51,7 @@ import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import tr.canugur.phone.core.designsystem.GooglePhoneAvatar
 import tr.canugur.phone.core.designsystem.resources.Res
 import tr.canugur.phone.core.designsystem.resources.call_status_dialing
 import tr.canugur.phone.core.designsystem.resources.call_status_ended
@@ -85,15 +86,13 @@ import tr.canugur.phone.core.designsystem.resources.unknown_caller
 import tr.canugur.phone.core.model.ShizukuStatus
 import tr.canugur.phone.feature.dialer.domain.ActiveCall
 import tr.canugur.phone.feature.dialer.domain.CallState
-import tr.canugur.phone.feature.dialer.ui.components.ContactAvatar
 
 private val InCallBgTop = Color(0xFF131314)
 private val InCallBgBottom = Color(0xFF1B2432)
-private val InCallTileIdle = Color(0xFF282A2C)
 private val InCallDeckSurface = Color(0xFF1E1F20)
-private val InCallEndRed = Color(0xFFEA4335)
-private val InCallAnswerGreen = Color(0xFF1E8E3E)
-private val InCallRecordCrimson = Color(0xFFD93025)
+private val InCallTileIdle = Color(0xFF282A2C)
+private val GoogleEndRed = Color(0xFFDC362E)
+private val GoogleAnswerGreen = Color(0xFF1EA446)
 
 @Composable
 fun GoogleInCallScreen(
@@ -118,7 +117,7 @@ fun GoogleInCallScreen(
 
     val pulseTransition = rememberInfiniteTransition()
     val pulseAlpha by pulseTransition.animateFloat(
-        initialValue = 0.45f,
+        initialValue = 0.50f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = 700, easing = FastOutSlowInEasing),
@@ -150,60 +149,50 @@ fun GoogleInCallScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween,
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.padding(top = 8.dp),
+            // Top recording / HD security status pill
+            Surface(
+                shape = CircleShape,
+                color = if (call.isRecording) {
+                    GoogleEndRed.copy(alpha = 0.24f)
+                } else {
+                    Color.White.copy(alpha = 0.08f)
+                },
+                modifier = Modifier.padding(top = 6.dp),
             ) {
-                Text(
-                    text = statusText,
-                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-                    color = Color(0xFFA8C7FA),
-                )
-                Surface(
-                    shape = CircleShape,
-                    color = if (call.isRecording) {
-                        InCallRecordCrimson.copy(alpha = 0.25f)
-                    } else {
-                        Color.White.copy(alpha = 0.08f)
-                    },
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                    ) {
-                        if (call.isRecording) {
-                            Icon(
-                                painter = painterResource(Res.drawable.ic_record_dot),
-                                contentDescription = stringResource(Res.string.incall_action_recording),
-                                tint = Color(0xFFFF8A80),
-                                modifier = Modifier
-                                    .size(10.dp)
-                                    .alpha(pulseAlpha),
-                            )
-                        }
-                        Text(
-                            text = stringResource(
-                                when {
-                                    call.isRecording -> Res.string.incall_badge_recording
-                                    shizukuActive -> Res.string.incall_badge_shizuku_ready
-                                    else -> Res.string.incall_badge_hd_audio
-                                },
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (call.isRecording) Color(0xFFFFB4AB) else Color(0xFFC4C7C5),
+                    if (call.isRecording) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_record_dot),
+                            contentDescription = stringResource(Res.string.incall_action_recording),
+                            tint = Color(0xFFFF8A80),
+                            modifier = Modifier
+                                .size(10.dp)
+                                .alpha(pulseAlpha),
                         )
                     }
+                    Text(
+                        text = when {
+                            call.isRecording -> "${stringResource(Res.string.incall_action_recording)} • ${formatTimer(elapsedSeconds)}"
+                            shizukuActive -> stringResource(Res.string.incall_badge_shizuku_ready)
+                            else -> stringResource(Res.string.incall_badge_hd_audio)
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (call.isRecording) Color(0xFFFFB4AB) else Color(0xFFC4C7C5),
+                    )
                 }
             }
 
+            // Center 96dp circular avatar + headlineMedium caller name + number + live tabular timer
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                ContactAvatar(name = displayName, sizeDp = 96)
+                GooglePhoneAvatar(name = displayName, size = 96.dp)
                 Spacer(modifier = Modifier.height(18.dp))
                 Text(
                     text = displayName,
-                    style = MaterialTheme.typography.headlineLarge,
+                    style = MaterialTheme.typography.headlineMedium,
                     color = Color.White,
                 )
                 if (call.contactName != null && call.phoneNumber.isNotBlank()) {
@@ -214,8 +203,15 @@ fun GoogleInCallScreen(
                         color = Color.White.copy(alpha = 0.72f),
                     )
                 }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = statusText,
+                    style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
+                    color = Color(0xFFA8C7FA),
+                )
             }
 
+            // Bottom 2x3 control grid + circular #DC362E End Call button
             Column(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -277,22 +273,22 @@ fun GoogleInCallScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceEvenly,
                             ) {
-                                InCallTile(
+                                InCallControlTile(
                                     iconRes = if (call.isMuted) Res.drawable.ic_mic_off else Res.drawable.ic_mic,
                                     label = stringResource(Res.string.incall_action_mute),
-                                    active = call.isMuted,
+                                    isChecked = call.isMuted,
                                     onClick = { onIntent(DialerIntent.ToggleMutePressed) },
                                 )
-                                InCallTile(
+                                InCallControlTile(
                                     iconRes = Res.drawable.ic_dialpad,
                                     label = stringResource(Res.string.incall_action_keypad),
-                                    active = isKeypadVisible,
+                                    isChecked = isKeypadVisible,
                                     onClick = { onIntent(DialerIntent.ToggleInCallKeypad) },
                                 )
-                                InCallTile(
+                                InCallControlTile(
                                     iconRes = Res.drawable.ic_volume_up,
                                     label = stringResource(Res.string.incall_action_speaker),
-                                    active = call.isSpeakerOn,
+                                    isChecked = call.isSpeakerOn,
                                     onClick = { onIntent(DialerIntent.ToggleSpeakerPressed) },
                                 )
                             }
@@ -300,29 +296,29 @@ fun GoogleInCallScreen(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.SpaceEvenly,
                             ) {
-                                InCallTile(
+                                InCallControlTile(
                                     iconRes = if (call.isRecording) Res.drawable.ic_stop else Res.drawable.ic_record_dot,
                                     label = stringResource(
                                         if (call.isRecording) Res.string.incall_action_recording else Res.string.incall_action_record,
                                     ),
-                                    active = call.isRecording,
-                                    activeContainerColor = InCallRecordCrimson,
-                                    activeContentColor = Color.White,
+                                    isChecked = call.isRecording,
+                                    checkedBgColor = GoogleEndRed,
+                                    checkedIconTint = Color.White,
                                     pulseAlpha = if (call.isRecording) pulseAlpha else 1f,
                                     onClick = { onIntent(DialerIntent.ToggleRecordPressed) },
                                 )
-                                InCallTile(
+                                InCallControlTile(
                                     iconRes = Res.drawable.ic_add_call,
                                     label = stringResource(Res.string.incall_action_add_call),
-                                    active = false,
+                                    isChecked = false,
                                     onClick = { onIntent(DialerIntent.ToggleInCallKeypad) },
                                 )
-                                InCallTile(
+                                InCallControlTile(
                                     iconRes = Res.drawable.ic_pause,
                                     label = stringResource(
                                         if (call.isOnHold) Res.string.incall_action_resume else Res.string.incall_action_hold,
                                     ),
-                                    active = call.isOnHold,
+                                    isChecked = call.isOnHold,
                                     onClick = { onIntent(DialerIntent.ToggleHoldPressed) },
                                 )
                             }
@@ -340,7 +336,7 @@ fun GoogleInCallScreen(
                         Button(
                             onClick = { onIntent(DialerIntent.HangUpPressed) },
                             shape = CircleShape,
-                            colors = ButtonDefaults.buttonColors(containerColor = InCallEndRed),
+                            colors = ButtonDefaults.buttonColors(containerColor = GoogleEndRed),
                             modifier = Modifier
                                 .width(148.dp)
                                 .height(64.dp),
@@ -361,7 +357,7 @@ fun GoogleInCallScreen(
                         Button(
                             onClick = { onIntent(DialerIntent.AnswerPressed) },
                             shape = CircleShape,
-                            colors = ButtonDefaults.buttonColors(containerColor = InCallAnswerGreen),
+                            colors = ButtonDefaults.buttonColors(containerColor = GoogleAnswerGreen),
                             modifier = Modifier
                                 .width(148.dp)
                                 .height(64.dp),
@@ -398,7 +394,7 @@ fun GoogleInCallScreen(
                         }
                         Surface(
                             shape = CircleShape,
-                            color = InCallEndRed,
+                            color = GoogleEndRed,
                             modifier = Modifier
                                 .size(72.dp)
                                 .clip(CircleShape)
@@ -424,27 +420,27 @@ fun GoogleInCallScreen(
 }
 
 @Composable
-private fun InCallTile(
+private fun InCallControlTile(
     iconRes: DrawableResource,
     label: String,
-    active: Boolean,
-    activeContainerColor: Color = Color(0xFFD3E3FD),
-    activeContentColor: Color = Color(0xFF041E49),
+    isChecked: Boolean,
+    checkedBgColor: Color = Color(0xFFE3E3E3),
+    checkedIconTint: Color = Color(0xFF131314),
     pulseAlpha: Float = 1f,
     onClick: () -> Unit,
 ) {
-    val bgColor = if (active) activeContainerColor else InCallTileIdle
-    val iconTint = if (active) activeContentColor else Color.White
+    val bgColor = if (isChecked) checkedBgColor else InCallTileIdle
+    val iconTint = if (isChecked) checkedIconTint else Color.White
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.width(96.dp),
+        modifier = Modifier.width(92.dp),
     ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = bgColor,
             modifier = Modifier
-                .size(width = 86.dp, height = 64.dp)
+                .size(72.dp)
                 .alpha(pulseAlpha)
                 .clip(RoundedCornerShape(24.dp))
                 .clickable(onClick = onClick),

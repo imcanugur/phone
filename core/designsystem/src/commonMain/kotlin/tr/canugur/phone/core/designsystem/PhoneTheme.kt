@@ -13,10 +13,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 /**
- * Exact Google Phone (Android 15/16 Material You) color tokens:
- * - Accent: #0B57D0 (light) / #A8C7FA (dark)
- * - Tonal container: #D3E3FD (light) / #0842A0 (dark)
- * - Dark background: #131314, elevated card surface: #1E1F20
+ * Exact Google Phone (Android 15/16 Material You) fallback color schemes:
+ * - Light: Primary #0B57D0, SecondaryContainer #D3E3FD, Surface #F8FAFD, SurfaceContainerHigh #E9EEF6
+ * - Dark:  Primary #A8C7FA, SecondaryContainer #004A77, Surface #131314, SurfaceContainerLow #1B1B1D, SurfaceContainerHigh #282A2C
  */
 val GooglePhoneDarkColors: ColorScheme = darkColorScheme(
     primary = Color(0xFFA8C7FA),
@@ -37,7 +36,7 @@ val GooglePhoneDarkColors: ColorScheme = darkColorScheme(
     onSurface = Color(0xFFE3E3E3),
     surfaceVariant = Color(0xFF282A2C),
     onSurfaceVariant = Color(0xFFC4C7C5),
-    surfaceContainerLow = Color(0xFF18191A),
+    surfaceContainerLow = Color(0xFF1B1B1D),
     surfaceContainer = Color(0xFF1E1F20),
     surfaceContainerHigh = Color(0xFF282A2C),
     surfaceContainerHighest = Color(0xFF333537),
@@ -52,15 +51,15 @@ val GooglePhoneLightColors: ColorScheme = lightColorScheme(
     onPrimaryContainer = Color(0xFF041E49),
     secondary = Color(0xFF00639B),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFC2E7FF),
-    onSecondaryContainer = Color(0xFF001D35),
-    tertiary = Color(0xFF146C2E),
+    secondaryContainer = Color(0xFFD3E3FD),
+    onSecondaryContainer = Color(0xFF041E49),
+    tertiary = Color(0xFF1EA446),
     onTertiary = Color(0xFFFFFFFF),
     error = Color(0xFFB3261E),
     onError = Color(0xFFFFFFFF),
-    background = Color(0xFFF8F9FA),
+    background = Color(0xFFF8FAFD),
     onBackground = Color(0xFF1F1F1F),
-    surface = Color(0xFFF8F9FA),
+    surface = Color(0xFFF8FAFD),
     onSurface = Color(0xFF1F1F1F),
     surfaceVariant = Color(0xFFE1E5EC),
     onSurfaceVariant = Color(0xFF444746),
@@ -74,9 +73,9 @@ val GooglePhoneLightColors: ColorScheme = lightColorScheme(
 
 private val GooglePhoneTypography = Typography(
     displayMedium = TextStyle(
-        fontSize = 40.sp,
+        fontSize = 36.sp,
         fontWeight = FontWeight.Normal,
-        lineHeight = 48.sp,
+        lineHeight = 44.sp,
         fontFeatureSettings = "tnum",
     ),
     headlineLarge = TextStyle(
@@ -86,9 +85,9 @@ private val GooglePhoneTypography = Typography(
         fontFeatureSettings = "tnum",
     ),
     headlineMedium = TextStyle(
-        fontSize = 26.sp,
+        fontSize = 28.sp,
         fontWeight = FontWeight.Normal,
-        lineHeight = 32.sp,
+        lineHeight = 36.sp,
     ),
     headlineSmall = TextStyle(
         fontSize = 22.sp,

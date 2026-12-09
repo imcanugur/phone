@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import tr.canugur.phone.core.designsystem.GooglePhoneAvatar
 import tr.canugur.phone.core.designsystem.resources.Res
 import tr.canugur.phone.core.designsystem.resources.cd_call
 import tr.canugur.phone.core.designsystem.resources.empty_contacts
@@ -68,7 +69,7 @@ fun ContactsList(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    ContactAvatar(name = contact.displayName, sizeDp = 40)
+                    GooglePhoneAvatar(name = contact.displayName, size = 40.dp)
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(

@@ -13,9 +13,11 @@ import tr.canugur.phone.core.model.AppResult
 import tr.canugur.phone.core.model.CallDirection
 import tr.canugur.phone.core.model.CallRecord
 import tr.canugur.phone.core.model.SyncState
+import tr.canugur.phone.feature.dialer.domain.CallDayBucket
 import tr.canugur.phone.feature.dialer.domain.CallLogPort
 import tr.canugur.phone.feature.dialer.domain.RecentCall
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import kotlin.math.abs
@@ -97,6 +99,7 @@ class AndroidCallLogAdapter(
                         direction = direction,
                         timestampEpochMs = dateMs,
                         formattedTime = timeFormat.format(Date(dateMs)),
+                        dayBucket = computeDayBucket(dateMs),
                         durationSeconds = cursor.getLong(durIdx),
                         recording = matchedRecording,
                     )
@@ -105,6 +108,18 @@ class AndroidCallLogAdapter(
             AppResult.Success(results)
         } catch (t: Throwable) {
             AppResult.Error(AppError.Unknown(t.message ?: "Failed to read call log"))
+        }
+    }
+
+    private fun computeDayBucket(epochMs: Long): CallDayBucket {
+        val now = Calendar.getInstance()
+        val target = Calendar.getInstance().apply { timeInMillis = epochMs }
+        val sameYear = now.get(Calendar.YEAR) == target.get(Calendar.YEAR)
+        val dayDiff = now.get(Calendar.DAY_OF_YEAR) - target.get(Calendar.DAY_OF_YEAR)
+        return when {
+            sameYear && dayDiff == 0 -> CallDayBucket.TODAY
+            sameYear && dayDiff == 1 -> CallDayBucket.YESTERDAY
+            else -> CallDayBucket.OLDER
         }
     }
 }

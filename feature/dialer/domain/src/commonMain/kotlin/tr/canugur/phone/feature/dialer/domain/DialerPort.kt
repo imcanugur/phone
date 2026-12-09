@@ -26,6 +26,12 @@ data class ActiveCall(
     val startedAtEpochMs: Long = 0L,
 )
 
+enum class CallDayBucket {
+    TODAY,
+    YESTERDAY,
+    OLDER,
+}
+
 data class RecentCall(
     val id: String,
     val phoneNumber: String,
@@ -33,6 +39,7 @@ data class RecentCall(
     val direction: CallDirection,
     val timestampEpochMs: Long,
     val formattedTime: String,
+    val dayBucket: CallDayBucket = CallDayBucket.TODAY,
     val durationSeconds: Long,
     val recording: CallRecord? = null,
 )
