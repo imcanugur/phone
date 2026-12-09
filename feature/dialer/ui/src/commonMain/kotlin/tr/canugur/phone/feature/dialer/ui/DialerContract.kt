@@ -29,6 +29,8 @@ data class DialerState(
     val isDialpadVisible: Boolean = false,
     val isInCallKeypadVisible: Boolean = false,
     val isDefaultDialer: Boolean = false,
+    val isXiaomiDevice: Boolean = false,
+    val isHyperOsBannerDismissed: Boolean = false,
     val shizukuStatus: ShizukuStatus = ShizukuStatus.NOT_RUNNING,
     val expandedCallId: String? = null,
     val inlinePlayback: InlinePlaybackState = InlinePlaybackState(),
@@ -70,6 +72,10 @@ sealed interface DialerIntent {
     data object ToggleHoldPressed : DialerIntent
     data object ToggleRecordPressed : DialerIntent
     data class DtmfPressed(val digit: Char) : DialerIntent
+    data object OpenHyperOsAutoStart : DialerIntent
+    data object OpenHyperOsBattery : DialerIntent
+    data object OpenHyperOsNotifications : DialerIntent
+    data object DismissHyperOsBanner : DialerIntent
     data object RefreshAll : DialerIntent
 }
 

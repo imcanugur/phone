@@ -27,6 +27,11 @@
     <string name="action_message">Message</string>
     <string name="action_history">History</string>
     <string name="action_block">Block</string>
+    <string name="hyperos_card_title">HyperOS / MIUI Background Protection</string>
+    <string name="hyperos_card_subtitle">Allow Auto-start and Unrestricted Battery for Live Call Chips &amp; Shizuku recording.</string>
+    <string name="hyperos_action_autostart">Auto-start</string>
+    <string name="hyperos_action_battery">Battery</string>
+    <string name="hyperos_action_live_notif">Live Alerts</string>
     <string name="shizuku_badge_on">HD</string>
     <string name="shizuku_badge_off">OFF</string>
     <string name="set_default_dialer_prompt">Set Phone as default dialer</string>

@@ -1,10 +1,6 @@
 package tr.canugur.phone.feature.dialer.data
 
-import android.app.Notification
-import android.app.NotificationChannel
-import android.app.NotificationManager
 import android.app.PendingIntent
-import android.app.Person
 import android.content.Intent
 import android.os.Build
 import android.telecom.Call
@@ -17,38 +13,35 @@ import kotlinx.coroutines.flow.asStateFlow
 import java.lang.ref.WeakReference
 
 /**
- * Default Phone InCallService bridge.
- * Posts a Google Phone style high-priority CallStyle + FullScreenIntent notification for incoming
- * and active calls, and streams live Telecom state to the domain layer.
+ * Default Phone InCallService bridge powered by ActiveCallNotificationManager
+ * (Android 16 Live Updates + HyperOS Live Call Chip).
  */
 class PhoneInCallService : InCallService() {
+
+    private val notificationManager by lazy { ActiveCallNotificationManager(this) }
 
     private val callCallback = object : Call.Callback() {
         override fun onStateChanged(call: Call, state: Int) {
             CallBridge.onCallUpdated(call)
-            updateCallNotification(call, state)
+            postLiveCallNotification(call = call, state = state, isRecording = CallBridge.isRecording.value)
         }
     }
 
     override fun onBind(intent: Intent?) = super.onBind(intent).also {
         CallBridge.attachService(this)
-        ensureNotificationChannel()
+        notificationManager.ensureChannels()
     }
 
     override fun onUnbind(intent: Intent?): Boolean {
-        cancelCallNotification()
+        clearLiveCallNotification()
         CallBridge.detachService()
         return super.onUnbind(intent)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_ANSWER_CALL -> {
-                CallBridge.currentCall.value?.answer(VideoProfile.STATE_AUDIO_ONLY)
-            }
-            ACTION_DECLINE_CALL -> {
-                CallBridge.currentCall.value?.disconnect()
-            }
+            ACTION_ANSWER_CALL -> CallBridge.currentCall.value?.answer(VideoProfile.STATE_AUDIO_ONLY)
+            ACTION_DECLINE_CALL -> CallBridge.currentCall.value?.disconnect()
         }
         return super.onStartCommand(intent, flags, startId)
     }
@@ -57,13 +50,11 @@ class PhoneInCallService : InCallService() {
         super.onCallAdded(call)
         call.registerCallback(callCallback)
         CallBridge.onCallAdded(call)
-        val state = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            call.details.state
-        } else {
-            @Suppress("DEPRECATION")
-            call.state
-        }
-        updateCallNotification(call, state)
+        postLiveCallNotification(
+            call = call,
+            state = resolveCallState(call),
+            isRecording = CallBridge.isRecording.value,
+        )
         bringDialerToForeground()
     }
 
@@ -71,7 +62,7 @@ class PhoneInCallService : InCallService() {
         super.onCallRemoved(call)
         call.unregisterCallback(callCallback)
         CallBridge.onCallRemoved(call)
-        cancelCallNotification()
+        clearLiveCallNotification()
     }
 
     @Suppress("DEPRECATION")
@@ -86,24 +77,26 @@ class PhoneInCallService : InCallService() {
         }
     }
 
-    private fun ensureNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val manager = getSystemService(NotificationManager::class.java) ?: return
-            val channel = NotificationChannel(
-                CALL_CHANNEL_ID,
-                "Incoming & Active Calls",
-                NotificationManager.IMPORTANCE_HIGH,
-            ).apply {
-                description = "Full-screen incoming call alerts and ongoing call controls"
-                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-            }
-            manager.createNotificationChannel(channel)
-        }
+    internal fun refreshRecordingNotification(isRecording: Boolean) {
+        val activeCall = CallBridge.currentCall.value ?: return
+        postLiveCallNotification(
+            call = activeCall,
+            state = resolveCallState(activeCall),
+            isRecording = isRecording,
+        )
     }
 
-    private fun updateCallNotification(call: Call, state: Int) {
+    private fun resolveCallState(call: Call): Int =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            call.details.state
+        } else {
+            @Suppress("DEPRECATION")
+            call.state
+        }
+
+    private fun postLiveCallNotification(call: Call, state: Int, isRecording: Boolean) {
         if (state == Call.STATE_DISCONNECTED || state == Call.STATE_DISCONNECTING) {
-            cancelCallNotification()
+            clearLiveCallNotification()
             return
         }
         val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
@@ -120,15 +113,13 @@ class PhoneInCallService : InCallService() {
             launchIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-
         val answerPendingIntent = PendingIntent.getService(
             this,
             101,
             Intent(this, PhoneInCallService::class.java).setAction(ACTION_ANSWER_CALL),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-
-        val declinePendingIntent = PendingIntent.getService(
+        val hangUpPendingIntent = PendingIntent.getService(
             this,
             102,
             Intent(this, PhoneInCallService::class.java).setAction(ACTION_DECLINE_CALL),
@@ -137,53 +128,31 @@ class PhoneInCallService : InCallService() {
 
         val callerLabel = call.details?.callerDisplayName?.takeIf { it.isNotBlank() }
             ?: call.details?.handle?.schemeSpecificPart?.takeIf { it.isNotBlank() }
-            ?: "Unknown caller"
+            ?: "Unknown"
 
-        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(this, CALL_CHANNEL_ID)
-        } else {
-            @Suppress("DEPRECATION")
-            Notification.Builder(this)
-        }
-
-        builder
-            .setSmallIcon(android.R.drawable.stat_sys_phone_call)
-            .setContentTitle(callerLabel)
-            .setContentText(if (state == Call.STATE_RINGING) "Incoming call" else "Ongoing call")
-            .setCategory(Notification.CATEGORY_CALL)
-            .setOngoing(true)
-            .setFullScreenIntent(fullScreenPendingIntent, true)
-            .setContentIntent(fullScreenPendingIntent)
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val caller = Person.Builder().setName(callerLabel).setImportant(true).build()
-            val style = if (state == Call.STATE_RINGING) {
-                Notification.CallStyle.forIncomingCall(caller, declinePendingIntent, answerPendingIntent)
-            } else {
-                Notification.CallStyle.forOngoingCall(caller, declinePendingIntent)
-            }
-            builder.setStyle(style)
-        }
+        val notification = notificationManager.buildCallNotification(
+            callerName = callerLabel,
+            isIncomingRinging = state == Call.STATE_RINGING,
+            isRecording = isRecording,
+            startedAtEpochMs = call.details?.connectTimeMillis?.takeIf { it > 0L } ?: System.currentTimeMillis(),
+            fullScreenPendingIntent = fullScreenPendingIntent,
+            answerPendingIntent = answerPendingIntent,
+            hangUpPendingIntent = hangUpPendingIntent,
+        )
 
         try {
-            startForeground(CALL_NOTIFICATION_ID, builder.build())
+            startForeground(ActiveCallNotificationManager.CALL_NOTIFICATION_ID, notification)
         } catch (_: Throwable) {
-            try {
-                getSystemService(NotificationManager::class.java)?.notify(CALL_NOTIFICATION_ID, builder.build())
-            } catch (_: Throwable) {
-            }
+            notificationManager.notify(notification)
         }
     }
 
-    private fun cancelCallNotification() {
+    private fun clearLiveCallNotification() {
         try {
             stopForeground(STOP_FOREGROUND_REMOVE)
         } catch (_: Throwable) {
         }
-        try {
-            getSystemService(NotificationManager::class.java)?.cancel(CALL_NOTIFICATION_ID)
-        } catch (_: Throwable) {
-        }
+        notificationManager.cancel()
     }
 
     private fun bringDialerToForeground() {
@@ -199,7 +168,6 @@ class PhoneInCallService : InCallService() {
                 startActivity(launchIntent)
             }
         } catch (_: Throwable) {
-            // Background activity launch restrictions handled by FullScreenIntent notification
         }
     }
 
@@ -216,6 +184,9 @@ class PhoneInCallService : InCallService() {
         private val _isSpeakerOn = MutableStateFlow(false)
         val isSpeakerOn: StateFlow<Boolean> = _isSpeakerOn.asStateFlow()
 
+        private val _isRecording = MutableStateFlow(false)
+        val isRecording: StateFlow<Boolean> = _isRecording.asStateFlow()
+
         fun attachService(service: PhoneInCallService) {
             serviceRef = WeakReference(service)
         }
@@ -223,6 +194,7 @@ class PhoneInCallService : InCallService() {
         fun detachService() {
             serviceRef = null
             _currentCall.value = null
+            _isRecording.value = false
         }
 
         fun onCallAdded(call: Call) {
@@ -239,12 +211,18 @@ class PhoneInCallService : InCallService() {
         fun onCallRemoved(call: Call) {
             if (_currentCall.value == call) {
                 _currentCall.value = null
+                _isRecording.value = false
             }
         }
 
         fun onAudioStateChanged(muted: Boolean, speakerOn: Boolean) {
             _isMuted.value = muted
             _isSpeakerOn.value = speakerOn
+        }
+
+        fun onRecordingStateChanged(recording: Boolean) {
+            _isRecording.value = recording
+            serviceRef?.get()?.refreshRecordingNotification(recording)
         }
 
         fun setMuted(muted: Boolean) {
@@ -261,8 +239,6 @@ class PhoneInCallService : InCallService() {
     }
 
     companion object {
-        private const val CALL_CHANNEL_ID = "phone_incoming_calls"
-        private const val CALL_NOTIFICATION_ID = 7001
         private const val ACTION_ANSWER_CALL = "tr.canugur.phone.ACTION_ANSWER_CALL"
         private const val ACTION_DECLINE_CALL = "tr.canugur.phone.ACTION_DECLINE_CALL"
     }

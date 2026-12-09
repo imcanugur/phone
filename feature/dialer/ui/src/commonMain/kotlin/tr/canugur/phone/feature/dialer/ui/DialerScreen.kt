@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
@@ -32,7 +34,14 @@ import org.jetbrains.compose.resources.stringResource
 import tr.canugur.phone.core.designsystem.GooglePhoneSearchBar
 import tr.canugur.phone.core.designsystem.resources.Res
 import tr.canugur.phone.core.designsystem.resources.action_set
+import tr.canugur.phone.core.designsystem.resources.cd_clear
 import tr.canugur.phone.core.designsystem.resources.cd_open_dialpad
+import tr.canugur.phone.core.designsystem.resources.hyperos_action_autostart
+import tr.canugur.phone.core.designsystem.resources.hyperos_action_battery
+import tr.canugur.phone.core.designsystem.resources.hyperos_action_live_notif
+import tr.canugur.phone.core.designsystem.resources.hyperos_card_subtitle
+import tr.canugur.phone.core.designsystem.resources.hyperos_card_title
+import tr.canugur.phone.core.designsystem.resources.ic_close
 import tr.canugur.phone.core.designsystem.resources.ic_dialpad
 import tr.canugur.phone.core.designsystem.resources.set_default_dialer_prompt
 import tr.canugur.phone.core.model.ShizukuStatus
@@ -115,6 +124,65 @@ fun GooglePhoneHomeScreen(
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.primary,
                         )
+                    }
+                }
+            }
+
+            if (state.isXiaomiDevice && !state.isHyperOsBannerDismissed) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.7f),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = stringResource(Res.string.hyperos_card_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.weight(1f),
+                            )
+                            IconButton(
+                                onClick = { viewModel.onIntent(DialerIntent.DismissHyperOsBanner) },
+                                modifier = Modifier.size(28.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(Res.drawable.ic_close),
+                                    contentDescription = stringResource(Res.string.cd_clear),
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                        Text(
+                            text = stringResource(Res.string.hyperos_card_subtitle),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            AssistChip(
+                                onClick = { viewModel.onIntent(DialerIntent.OpenHyperOsAutoStart) },
+                                label = { Text(stringResource(Res.string.hyperos_action_autostart)) },
+                            )
+                            AssistChip(
+                                onClick = { viewModel.onIntent(DialerIntent.OpenHyperOsBattery) },
+                                label = { Text(stringResource(Res.string.hyperos_action_battery)) },
+                            )
+                            AssistChip(
+                                onClick = { viewModel.onIntent(DialerIntent.OpenHyperOsNotifications) },
+                                label = { Text(stringResource(Res.string.hyperos_action_live_notif)) },
+                            )
+                        }
                     }
                 }
             }

@@ -88,3 +88,10 @@ interface InlineRecordingPlayerPort {
     suspend fun seekTo(fraction: Float): AppResult<Unit>
     suspend fun stop()
 }
+
+interface OemCompatibilityPort {
+    fun isXiaomiOrHyperOs(): Boolean
+    fun openAutoStartSettings(): AppResult<Unit>
+    fun openBatteryOptimizationSettings(): AppResult<Unit>
+    fun openNotificationSettings(): AppResult<Unit>
+}

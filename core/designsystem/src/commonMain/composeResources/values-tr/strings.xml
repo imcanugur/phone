@@ -27,6 +27,11 @@
     <string name="action_message">Mesaj</string>
     <string name="action_history">Geçmiş</string>
     <string name="action_block">Engelle</string>
+    <string name="hyperos_card_title">HyperOS / MIUI Arka Plan Koruması</string>
+    <string name="hyperos_card_subtitle">Canlı arama hapı ve Shizuku kaydı için Otomatik Başlatma ve Pil kısıtlamasını kapatın.</string>
+    <string name="hyperos_action_autostart">Oto Başlatma</string>
+    <string name="hyperos_action_battery">Pil</string>
+    <string name="hyperos_action_live_notif">Canlı Bildirim</string>
     <string name="shizuku_badge_on">HD</string>
     <string name="shizuku_badge_off">KAPALI</string>
     <string name="set_default_dialer_prompt">Varsayılan telefon uygulaması yap</string>

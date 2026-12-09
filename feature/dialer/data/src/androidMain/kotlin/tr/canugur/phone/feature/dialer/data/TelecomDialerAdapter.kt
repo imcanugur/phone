@@ -75,6 +75,10 @@ class TelecomDialerAdapter(
                 lastCallSnapshot = null
             }
         }.launchIn(adapterScope)
+
+        recorderPort.recorderState.onEach { recState ->
+            PhoneInCallService.CallBridge.onRecordingStateChanged(recState is RecorderState.Recording)
+        }.launchIn(adapterScope)
     }
 
     override suspend fun refreshDefaultDialerStatus(): Boolean = withContext(dispatchers.io) {

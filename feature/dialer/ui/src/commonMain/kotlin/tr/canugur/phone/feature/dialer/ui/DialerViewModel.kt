@@ -12,15 +12,17 @@ import tr.canugur.phone.feature.dialer.domain.CallLogPort
 import tr.canugur.phone.feature.dialer.domain.ContactsPort
 import tr.canugur.phone.feature.dialer.domain.DialerPort
 import tr.canugur.phone.feature.dialer.domain.InlineRecordingPlayerPort
+import tr.canugur.phone.feature.dialer.domain.OemCompatibilityPort
 
 class DialerViewModel(
     private val dialerPort: DialerPort,
     private val callLogPort: CallLogPort,
     private val contactsPort: ContactsPort,
     private val inlinePlayerPort: InlineRecordingPlayerPort,
+    private val oemCompatibilityPort: OemCompatibilityPort,
     dispatchers: DispatcherProvider,
 ) : BaseViewModel<DialerState, DialerIntent, DialerEffect>(
-    initialState = DialerState(),
+    initialState = DialerState(isXiaomiDevice = oemCompatibilityPort.isXiaomiOrHyperOs()),
     dispatchers = dispatchers,
 ) {
     init {
@@ -109,6 +111,21 @@ class DialerViewModel(
             is DialerIntent.DtmfPressed -> launchSafe {
                 dialerPort.sendDtmf(intent.digit)
             }
+            DialerIntent.OpenHyperOsAutoStart -> {
+                oemCompatibilityPort.openAutoStartSettings()
+                    .onError { emitEffect(DialerEffect.ShowMessage(it.message)) }
+            }
+            DialerIntent.OpenHyperOsBattery -> {
+                oemCompatibilityPort.openBatteryOptimizationSettings()
+                    .onError { emitEffect(DialerEffect.ShowMessage(it.message)) }
+            }
+            DialerIntent.OpenHyperOsNotifications -> {
+                oemCompatibilityPort.openNotificationSettings()
+                    .onError { emitEffect(DialerEffect.ShowMessage(it.message)) }
+            }
+            DialerIntent.DismissHyperOsBanner -> updateState {
+                it.copy(isHyperOsBannerDismissed = true)
+            }
             DialerIntent.RefreshAll -> launchSafe {
                 dialerPort.refreshDefaultDialerStatus()
                 loadCallLogAndContacts()
@@ -134,5 +151,5 @@ class DialerViewModel(
 }
 
 val dialerUiModule = module {
-    factory { DialerViewModel(get(), get(), get(), get(), get()) }
+    factory { DialerViewModel(get(), get(), get(), get(), get(), get()) }
 }
