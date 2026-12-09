@@ -1,0 +1,57 @@
+<resources>
+    <string name="app_name">Telefon</string>
+
+    <!-- Bottom Navigation -->
+    <string name="nav_recents">Son Aramalar</string>
+    <string name="nav_contacts">Kişiler</string>
+    <string name="nav_recordings">Kayıtlar</string>
+    <string name="nav_sync">Senkron</string>
+
+    <!-- Dialer & Home -->
+    <string name="search_contacts_hint">Kişi ve numara ara</string>
+    <string name="set_default_dialer_prompt">Varsayılan telefon uygulaması yap</string>
+    <string name="action_set">Ayarla</string>
+    <string name="action_call">Ara</string>
+    <string name="empty_recent_calls">Henüz son arama yok</string>
+    <string name="empty_contacts">Kişi bulunamadı</string>
+    <string name="call_direction_incoming">Gelen</string>
+    <string name="call_direction_outgoing">Giden</string>
+    <string name="call_direction_missed">Cevapsız</string>
+
+    <!-- In-Call Screen -->
+    <string name="call_status_dialing">Aranıyor…</string>
+    <string name="call_status_ringing">Gelen arama…</string>
+    <string name="call_status_holding">Beklemede</string>
+    <string name="call_status_ended">Arama sonlandı</string>
+    <string name="incall_recording_badge">KAYIT • Shizuku Ses</string>
+    <string name="incall_action_keypad">Tuşlar</string>
+    <string name="incall_action_mute">Sessiz</string>
+    <string name="incall_action_speaker">Hoparlör</string>
+    <string name="incall_action_record">Kaydet</string>
+    <string name="incall_action_stop_record">Durdur</string>
+    <string name="incall_action_hold">Beklet</string>
+    <string name="incall_action_resume">Devam</string>
+    <string name="incall_action_hide">Gizle</string>
+    <string name="incall_action_answer">Yanıtla</string>
+    <string name="incall_action_decline">Reddet</string>
+    <string name="incall_action_end">Kapat</string>
+
+    <!-- Recordings -->
+    <string name="recordings_title">Kayıtlar</string>
+    <string name="shizuku_engine_title">Shizuku Shell Motoru (UID 2000)</string>
+    <string name="action_refresh">Yenile</string>
+    <string name="action_authorize">Yetki Ver</string>
+    <string name="action_bind">Bağla</string>
+    <string name="action_play">Oynat</string>
+    <string name="action_stop">Durdur</string>
+    <string name="action_delete">Sil</string>
+
+    <!-- Sync -->
+    <string name="sync_title">Drive &amp; Takvim Senkronizasyonu</string>
+    <string name="sync_config_title">Google API Yapılandırması</string>
+    <string name="sync_oauth_token_label">OAuth 2.0 Erişim Anahtarı</string>
+    <string name="sync_calendar_id_label">Takvim Kimliği</string>
+    <string name="sync_all_pending">Bekleyenleri Senkronize Et</string>
+    <string name="sync_in_progress">Senkronize ediliyor…</string>
+    <string name="sync_upload_attach">Yükle &amp; Ekle</string>
+</resources>

@@ -1,0 +1,2 @@
+-keep class tr.canugur.phone.core.recorder.RecorderUserService { *; }
+-keep class tr.canugur.phone.core.recorder.IRecorderUserService** { *; }

@@ -1,0 +1,28 @@
+services:
+  kmp-dev:
+    build:
+      context: .devcontainer
+      dockerfile: Dockerfile
+    container_name: mobile_app
+    environment:
+      - HISTFILE=/root/.commandhistory/.bash_history
+      - GRADLE_OPTS=-Djava.net.preferIPv4Stack=true
+    volumes:
+      - .:/workspaces/mobile
+      - /dev/bus/usb:/dev/bus/usb
+      - gradle-cache:/root/.gradle
+      - command-history:/root/.commandhistory
+      - adb-data:/root/.android
+    network_mode: "host"
+    privileged: true
+    tty: true
+    stdin_open: true
+    working_dir: /workspaces/mobile
+    mem_limit: 8g
+    cpus: 6
+    pids_limit: 1024
+
+volumes:
+  gradle-cache:
+  command-history:
+  adb-data:

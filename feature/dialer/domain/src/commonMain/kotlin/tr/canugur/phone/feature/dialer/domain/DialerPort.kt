@@ -1,0 +1,63 @@
+package tr.canugur.phone.feature.dialer.domain
+
+import kotlinx.coroutines.flow.StateFlow
+import tr.canugur.phone.core.model.AppResult
+import tr.canugur.phone.core.model.CallDirection
+
+enum class CallState {
+    DIALING,
+    RINGING,
+    ACTIVE,
+    HOLDING,
+    DISCONNECTED,
+}
+
+data class ActiveCall(
+    val phoneNumber: String,
+    val contactName: String?,
+    val direction: CallDirection,
+    val state: CallState,
+    val isMuted: Boolean = false,
+    val isSpeakerOn: Boolean = false,
+    val isOnHold: Boolean = false,
+    val isRecording: Boolean = false,
+    val startedAtEpochMs: Long = 0L,
+)
+
+data class RecentCall(
+    val id: String,
+    val phoneNumber: String,
+    val contactName: String?,
+    val direction: CallDirection,
+    val timestampEpochMs: Long,
+    val durationSeconds: Long,
+)
+
+data class ContactItem(
+    val id: String,
+    val displayName: String,
+    val phoneNumber: String,
+)
+
+interface DialerPort {
+    val activeCall: StateFlow<ActiveCall?>
+    val isDefaultDialer: StateFlow<Boolean>
+
+    suspend fun refreshDefaultDialerStatus(): Boolean
+    suspend fun placeCall(phoneNumber: String): AppResult<Unit>
+    suspend fun answerCall(): AppResult<Unit>
+    suspend fun hangUpCall(): AppResult<Unit>
+    suspend fun toggleMute(): AppResult<Unit>
+    suspend fun toggleSpeaker(): AppResult<Unit>
+    suspend fun toggleHold(): AppResult<Unit>
+    suspend fun toggleRecording(): AppResult<Unit>
+    suspend fun sendDtmf(digit: Char): AppResult<Unit>
+}
+
+interface CallLogPort {
+    suspend fun loadRecentCalls(limit: Int = 100): AppResult<List<RecentCall>>
+}
+
+interface ContactsPort {
+    suspend fun loadContacts(limit: Int = 300): AppResult<List<ContactItem>>
+}
