@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tr.canugur.phone.core.common.DispatcherProvider
 import tr.canugur.phone.core.database.dao.CallRecordDao
@@ -79,6 +80,10 @@ class TelecomDialerAdapter(
         recorderPort.recorderState.onEach { recState ->
             PhoneInCallService.CallBridge.onRecordingStateChanged(recState is RecorderState.Recording)
         }.launchIn(adapterScope)
+
+        PhoneInCallService.CallBridge.onRecordToggleRequested = {
+            adapterScope.launch { toggleRecording() }
+        }
     }
 
     override suspend fun refreshDefaultDialerStatus(): Boolean = withContext(dispatchers.io) {
