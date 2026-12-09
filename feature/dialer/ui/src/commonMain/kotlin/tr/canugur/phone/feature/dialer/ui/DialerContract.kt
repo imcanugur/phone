@@ -11,9 +11,15 @@ import tr.canugur.phone.feature.dialer.domain.InlinePlaybackState
 import tr.canugur.phone.feature.dialer.domain.RecentCall
 
 enum class DialerTab {
-    FAVORITES,
-    RECENTS,
+    HOME,
+    KEYPAD,
+}
+
+enum class RecentsFilter {
+    ALL,
+    MISSED,
     CONTACTS,
+    RECORDED,
 }
 
 @Immutable
@@ -26,7 +32,11 @@ data class KeypadKey(
 data class DialerState(
     val dialedNumber: String = "",
     val searchQuery: String = "",
+    val isSearchActive: Boolean = false,
     val isDialpadVisible: Boolean = false,
+    val isFavoritesExpanded: Boolean = true,
+    val isContactsVisible: Boolean = false,
+    val activeFilter: RecentsFilter = RecentsFilter.ALL,
     val isInCallKeypadVisible: Boolean = false,
     val isDefaultDialer: Boolean = false,
     val isXiaomiDevice: Boolean = false,
@@ -55,7 +65,11 @@ data class DialerState(
 
 sealed interface DialerIntent {
     data class SearchQueryChanged(val query: String) : DialerIntent
+    data class SetSearchActive(val active: Boolean) : DialerIntent
     data class SetDialpadVisible(val visible: Boolean) : DialerIntent
+    data class SelectFilter(val filter: RecentsFilter) : DialerIntent
+    data object ToggleFavoritesExpanded : DialerIntent
+    data class SetContactsVisible(val visible: Boolean) : DialerIntent
     data class ToggleExpandCall(val callId: String) : DialerIntent
     data class ToggleInlinePlay(val record: CallRecord) : DialerIntent
     data class SeekInlinePlayback(val fraction: Float) : DialerIntent

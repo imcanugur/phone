@@ -1,8 +1,13 @@
 package tr.canugur.phone.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -17,25 +22,26 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.collectLatest
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import tr.canugur.phone.core.designsystem.resources.Res
-import tr.canugur.phone.core.designsystem.resources.ic_graphic_eq
+import tr.canugur.phone.core.designsystem.resources.cd_back
+import tr.canugur.phone.core.designsystem.resources.ic_arrow_back
 import tr.canugur.phone.core.designsystem.resources.ic_people
-import tr.canugur.phone.core.designsystem.resources.ic_schedule
-import tr.canugur.phone.core.designsystem.resources.ic_star
+import tr.canugur.phone.core.designsystem.resources.ic_phone
+import tr.canugur.phone.core.designsystem.resources.ic_settings
+import tr.canugur.phone.core.designsystem.resources.nav_calls
 import tr.canugur.phone.core.designsystem.resources.nav_contacts
-import tr.canugur.phone.core.designsystem.resources.nav_favorites
-import tr.canugur.phone.core.designsystem.resources.nav_recents
-import tr.canugur.phone.core.designsystem.resources.nav_recordings
+import tr.canugur.phone.core.designsystem.resources.nav_settings
 import tr.canugur.phone.core.navigation.AppNavigator
 import tr.canugur.phone.core.navigation.AppRoute
+import tr.canugur.phone.feature.dialer.ui.ContactsTabScreen
 import tr.canugur.phone.feature.dialer.ui.DialerEffect
 import tr.canugur.phone.feature.dialer.ui.DialerScreen
-import tr.canugur.phone.feature.dialer.ui.DialerTab
 import tr.canugur.phone.feature.dialer.ui.DialerViewModel
 import tr.canugur.phone.feature.dialer.ui.InCallScreen
 import tr.canugur.phone.feature.recordings.ui.RecordingsEffect
@@ -105,36 +111,27 @@ fun PhoneAppRoot(
         bottomBar = {
             val navColors = NavigationBarItemDefaults.colors(
                 indicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             NavigationBar(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                tonalElevation = 3.dp,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 0.dp,
             ) {
                 NavigationBarItem(
-                    selected = currentRoute == AppRoute.Favorites,
-                    onClick = { navigator.navigate(AppRoute.Favorites) },
+                    selected = currentRoute == AppRoute.Calls,
+                    onClick = { navigator.navigate(AppRoute.Calls) },
                     colors = navColors,
                     icon = {
                         Icon(
-                            painter = painterResource(Res.drawable.ic_star),
-                            contentDescription = stringResource(Res.string.nav_favorites),
+                            painter = painterResource(Res.drawable.ic_phone),
+                            contentDescription = stringResource(Res.string.nav_calls),
                             modifier = Modifier.size(24.dp),
                         )
                     },
-                    label = { Text(stringResource(Res.string.nav_favorites)) },
-                )
-                NavigationBarItem(
-                    selected = currentRoute == AppRoute.Recents,
-                    onClick = { navigator.navigate(AppRoute.Recents) },
-                    colors = navColors,
-                    icon = {
-                        Icon(
-                            painter = painterResource(Res.drawable.ic_schedule),
-                            contentDescription = stringResource(Res.string.nav_recents),
-                            modifier = Modifier.size(24.dp),
-                        )
-                    },
-                    label = { Text(stringResource(Res.string.nav_recents)) },
+                    label = { Text(stringResource(Res.string.nav_calls)) },
                 )
                 NavigationBarItem(
                     selected = currentRoute == AppRoute.Contacts,
@@ -150,52 +147,82 @@ fun PhoneAppRoot(
                     label = { Text(stringResource(Res.string.nav_contacts)) },
                 )
                 NavigationBarItem(
-                    selected = currentRoute == AppRoute.Recordings || currentRoute == AppRoute.Sync,
-                    onClick = { navigator.navigate(AppRoute.Recordings) },
+                    selected = currentRoute == AppRoute.Settings ||
+                        currentRoute == AppRoute.Recordings ||
+                        currentRoute == AppRoute.Sync,
+                    onClick = { navigator.navigate(AppRoute.Settings) },
                     colors = navColors,
                     icon = {
                         Icon(
-                            painter = painterResource(Res.drawable.ic_graphic_eq),
-                            contentDescription = stringResource(Res.string.nav_recordings),
+                            painter = painterResource(Res.drawable.ic_settings),
+                            contentDescription = stringResource(Res.string.nav_settings),
                             modifier = Modifier.size(24.dp),
                         )
                     },
-                    label = { Text(stringResource(Res.string.nav_recordings)) },
+                    label = { Text(stringResource(Res.string.nav_settings)) },
                 )
             }
         },
     ) { innerPadding ->
         val contentModifier = Modifier.padding(innerPadding)
         when (currentRoute) {
-            AppRoute.Favorites -> DialerScreen(
+            AppRoute.Calls -> DialerScreen(
                 viewModel = dialerViewModel,
-                activeTab = DialerTab.FAVORITES,
                 onRequestDefaultDialer = onRequestDefaultDialer,
-                onOpenSync = { navigator.navigate(AppRoute.Sync) },
+                onOpenContactsTab = { navigator.navigate(AppRoute.Contacts) },
                 modifier = contentModifier,
             )
-            AppRoute.Recents -> DialerScreen(
+            AppRoute.Contacts -> ContactsTabScreen(
                 viewModel = dialerViewModel,
-                activeTab = DialerTab.RECENTS,
-                onRequestDefaultDialer = onRequestDefaultDialer,
+                modifier = contentModifier,
+            )
+            AppRoute.Settings -> SettingsScreen(
+                dialerState = dialerState,
+                recordingsViewModel = recordingsViewModel,
+                syncViewModel = syncViewModel,
+                onOpenRecordings = { navigator.navigate(AppRoute.Recordings) },
                 onOpenSync = { navigator.navigate(AppRoute.Sync) },
-                modifier = contentModifier,
-            )
-            AppRoute.Contacts -> DialerScreen(
-                viewModel = dialerViewModel,
-                activeTab = DialerTab.CONTACTS,
                 onRequestDefaultDialer = onRequestDefaultDialer,
-                onOpenSync = { navigator.navigate(AppRoute.Sync) },
+                onDialerIntent = dialerViewModel::onIntent,
                 modifier = contentModifier,
             )
-            AppRoute.Recordings -> RecordingsScreen(
-                viewModel = recordingsViewModel,
-                modifier = contentModifier,
-            )
-            AppRoute.Sync -> SyncScreen(
-                viewModel = syncViewModel,
-                modifier = contentModifier,
+            AppRoute.Recordings -> Column(modifier = contentModifier.fillMaxSize()) {
+                SettingsSubpageBackBar(onBack = { navigator.navigate(AppRoute.Settings) })
+                RecordingsScreen(
+                    viewModel = recordingsViewModel,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            AppRoute.Sync -> Column(modifier = contentModifier.fillMaxSize()) {
+                SettingsSubpageBackBar(onBack = { navigator.navigate(AppRoute.Settings) })
+                SyncScreen(
+                    viewModel = syncViewModel,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingsSubpageBackBar(onBack: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconButton(onClick = onBack) {
+            Icon(
+                painter = painterResource(Res.drawable.ic_arrow_back),
+                contentDescription = stringResource(Res.string.cd_back),
+                tint = MaterialTheme.colorScheme.onSurface,
             )
         }
+        Text(
+            text = stringResource(Res.string.nav_settings),
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }

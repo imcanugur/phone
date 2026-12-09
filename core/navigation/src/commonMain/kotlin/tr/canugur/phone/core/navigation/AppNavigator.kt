@@ -5,9 +5,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 sealed interface AppRoute {
-    data object Favorites : AppRoute
-    data object Recents : AppRoute
+    data object Calls : AppRoute
     data object Contacts : AppRoute
+    data object Settings : AppRoute
     data object Recordings : AppRoute
     data object Sync : AppRoute
 }
@@ -18,7 +18,7 @@ interface AppNavigator {
 }
 
 class DefaultAppNavigator(
-    initialRoute: AppRoute = AppRoute.Recents,
+    initialRoute: AppRoute = AppRoute.Calls,
 ) : AppNavigator {
     private val _currentRoute = MutableStateFlow(initialRoute)
     override val currentRoute: StateFlow<AppRoute> = _currentRoute.asStateFlow()

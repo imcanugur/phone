@@ -2,15 +2,25 @@
     <string name="app_name">Telefon</string>
 
     <!-- Bottom Navigation -->
+    <string name="nav_calls">Çağrılar</string>
+    <string name="nav_home">Ana sayfa</string>
+    <string name="nav_keypad">Tuş takımı</string>
     <string name="nav_favorites">Favoriler</string>
     <string name="nav_recents">Son Aramalar</string>
     <string name="nav_contacts">Kişiler</string>
     <string name="nav_recordings">Kayıtlar</string>
+    <string name="nav_settings">Ayarlar</string>
     <string name="nav_sync">Senkron</string>
+    <string name="settings_recordings_subtitle">Arama kayıtları &amp; Shizuku UID 2000 motoru</string>
+    <string name="settings_sync_subtitle">Google Drive yükleme &amp; Takvim ekleri</string>
+    <string name="settings_default_dialer_title">Varsayılan Telefon Uygulaması</string>
+    <string name="settings_default_dialer_active">Varsayılan uygulama olarak aktif</string>
 
     <!-- Search & Home -->
-    <string name="search_contacts_hint">Kişilerde ve yerlerde ara</string>
+    <string name="search_contacts_hint">Kişilerde arayın</string>
     <string name="cd_search">Ara</string>
+    <string name="cd_menu">Menü</string>
+    <string name="cd_back">Geri</string>
     <string name="cd_clear">Temizle</string>
     <string name="cd_voice_search">Sesli arama</string>
     <string name="cd_more_options">Diğer seçenekler</string>
@@ -19,6 +29,19 @@
     <string name="cd_call">Ara</string>
     <string name="cd_backspace">Sil</string>
     <string name="cd_recorded">Kayıtlı</string>
+    <string name="filter_all">Tümü</string>
+    <string name="filter_missed">Cevapsız</string>
+    <string name="filter_contacts">Kişiler</string>
+    <string name="filter_recorded">Kayıtlı</string>
+    <string name="action_show_contacts">Kişileri göster</string>
+    <string name="action_add">Ekle</string>
+    <string name="section_suggested">Önerilenler</string>
+    <string name="action_add_contact">Kişi ekle</string>
+    <string name="action_block_or_report">Engelle veya bildir</string>
+    <string name="action_video_call_full">Görüntülü görüşme yap</string>
+    <string name="action_send_message">Mesaj gönder</string>
+    <string name="action_more">Daha fazla</string>
+    <string name="incall_chip_urgent">Acil mi?</string>
     <string name="group_today">Bugün</string>
     <string name="group_yesterday">Dün</string>
     <string name="group_older">Daha Eski</string>
@@ -27,7 +50,7 @@
     <string name="action_message">Mesaj</string>
     <string name="action_history">Geçmiş</string>
     <string name="action_block">Engelle</string>
-    <string name="hyperos_card_title">HyperOS / MIUI Arka Plan Koruması</string>
+    <string name="hyperos_card_title">Arka Plan Koruması</string>
     <string name="hyperos_card_subtitle">Canlı arama hapı ve Shizuku kaydı için Otomatik Başlatma ve Pil kısıtlamasını kapatın.</string>
     <string name="hyperos_action_autostart">Oto Başlatma</string>
     <string name="hyperos_action_battery">Pil</string>

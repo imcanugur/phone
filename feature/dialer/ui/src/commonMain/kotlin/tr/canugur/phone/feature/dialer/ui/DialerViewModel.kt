@@ -59,7 +59,22 @@ class DialerViewModel(
     override fun onIntent(intent: DialerIntent) {
         when (intent) {
             is DialerIntent.SearchQueryChanged -> updateState { it.copy(searchQuery = intent.query) }
-            is DialerIntent.SetDialpadVisible -> updateState { it.copy(isDialpadVisible = intent.visible) }
+            is DialerIntent.SetSearchActive -> updateState {
+                it.copy(
+                    isSearchActive = intent.active,
+                    searchQuery = if (!intent.active) "" else it.searchQuery,
+                )
+            }
+            is DialerIntent.SetDialpadVisible -> updateState {
+                it.copy(isDialpadVisible = intent.visible)
+            }
+            is DialerIntent.SelectFilter -> updateState { it.copy(activeFilter = intent.filter) }
+            DialerIntent.ToggleFavoritesExpanded -> updateState {
+                it.copy(isFavoritesExpanded = !it.isFavoritesExpanded)
+            }
+            is DialerIntent.SetContactsVisible -> updateState {
+                it.copy(isContactsVisible = intent.visible)
+            }
             is DialerIntent.ToggleExpandCall -> updateState {
                 it.copy(expandedCallId = if (it.expandedCallId == intent.callId) null else intent.callId)
             }

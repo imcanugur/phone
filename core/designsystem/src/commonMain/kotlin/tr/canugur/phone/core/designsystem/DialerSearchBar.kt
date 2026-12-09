@@ -1,6 +1,5 @@
 package tr.canugur.phone.core.designsystem
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,84 +19,111 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import tr.canugur.phone.core.designsystem.resources.Res
+import tr.canugur.phone.core.designsystem.resources.cd_back
 import tr.canugur.phone.core.designsystem.resources.cd_clear
-import tr.canugur.phone.core.designsystem.resources.cd_more_options
 import tr.canugur.phone.core.designsystem.resources.cd_search
 import tr.canugur.phone.core.designsystem.resources.cd_voice_search
+import tr.canugur.phone.core.designsystem.resources.ic_arrow_back
 import tr.canugur.phone.core.designsystem.resources.ic_close
 import tr.canugur.phone.core.designsystem.resources.ic_mic
-import tr.canugur.phone.core.designsystem.resources.ic_more_vert
 import tr.canugur.phone.core.designsystem.resources.ic_search
 import tr.canugur.phone.core.designsystem.resources.search_contacts_hint
-import tr.canugur.phone.core.designsystem.resources.shizuku_badge_off
-import tr.canugur.phone.core.designsystem.resources.shizuku_badge_on
 
 @Composable
 fun DialerSearchBar(
     query: String,
-    isShizukuReady: Boolean,
+    isSearchActive: Boolean,
     onQueryChange: (String) -> Unit,
-    onShizukuBadgeClick: () -> Unit,
+    onSearchActivate: () -> Unit,
+    onSearchClose: () -> Unit,
     onVoiceSearchClick: () -> Unit,
-    onMenuClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val badgeColor = if (isShizukuReady) Color(0xFF1EA446) else MaterialTheme.colorScheme.error
-
     Surface(
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shadowElevation = 2.dp,
-        tonalElevation = 2.dp,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shadowElevation = if (isSearchActive) 0.dp else 1.dp,
         modifier = modifier
             .fillMaxWidth()
-            .height(52.dp),
+            .height(52.dp)
+            .clip(CircleShape)
+            .then(
+                if (!isSearchActive) Modifier.clickable(onClick = onSearchActivate) else Modifier,
+            ),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 16.dp, end = 4.dp),
+                .padding(start = 10.dp, end = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Icon(
-                painter = painterResource(Res.drawable.ic_search),
-                contentDescription = stringResource(Res.string.cd_search),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(22.dp),
-            )
+            if (isSearchActive) {
+                IconButton(
+                    onClick = onSearchClose,
+                    modifier = Modifier.size(40.dp),
+                ) {
+                    Icon(
+                        painter = painterResource(Res.drawable.ic_arrow_back),
+                        contentDescription = stringResource(Res.string.cd_back),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+            } else {
+                Icon(
+                    painter = painterResource(Res.drawable.ic_search),
+                    contentDescription = stringResource(Res.string.cd_search),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .padding(start = 6.dp, end = 4.dp)
+                        .size(22.dp),
+                )
+            }
 
             Box(
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(horizontal = 4.dp),
                 contentAlignment = Alignment.CenterStart,
             ) {
-                if (query.isEmpty()) {
+                if (!isSearchActive) {
                     Text(
                         text = stringResource(Res.string.search_contacts_hint),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                } else {
+                    if (query.isEmpty()) {
+                        Text(
+                            text = stringResource(Res.string.search_contacts_hint),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    BasicTextField(
+                        value = query,
+                        onValueChange = onQueryChange,
+                        singleLine = true,
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(
+                            color = MaterialTheme.colorScheme.onSurface,
+                        ),
+                        cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
-                BasicTextField(
-                    value = query,
-                    onValueChange = onQueryChange,
-                    singleLine = true,
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(
-                        color = MaterialTheme.colorScheme.onSurface,
-                    ),
-                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    modifier = Modifier.fillMaxWidth(),
-                )
             }
 
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
+            if (isSearchActive && query.isNotEmpty()) {
+                IconButton(
+                    onClick = { onQueryChange("") },
+                    modifier = Modifier.size(40.dp),
+                ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_close),
                         contentDescription = stringResource(Res.string.cd_clear),
@@ -106,55 +132,15 @@ fun DialerSearchBar(
                     )
                 }
             } else {
-                Surface(
-                    shape = CircleShape,
-                    color = badgeColor.copy(alpha = 0.16f),
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .clickable(onClick = onShizukuBadgeClick),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(7.dp)
-                                .clip(CircleShape)
-                                .background(badgeColor),
-                        )
-                        Text(
-                            text = stringResource(
-                                if (isShizukuReady) Res.string.shizuku_badge_on else Res.string.shizuku_badge_off,
-                            ),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = badgeColor,
-                        )
-                    }
-                }
-
                 IconButton(
                     onClick = onVoiceSearchClick,
-                    modifier = Modifier.size(38.dp),
+                    modifier = Modifier.size(40.dp),
                 ) {
                     Icon(
                         painter = painterResource(Res.drawable.ic_mic),
                         contentDescription = stringResource(Res.string.cd_voice_search),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-
-                IconButton(
-                    onClick = onMenuClick,
-                    modifier = Modifier.size(38.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_more_vert),
-                        contentDescription = stringResource(Res.string.cd_more_options),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp),
+                        modifier = Modifier.size(22.dp),
                     )
                 }
             }
